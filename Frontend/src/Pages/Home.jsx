@@ -92,7 +92,7 @@ function SectionHeading({ children, subtitle, action }) {
 function AnimatedGrid({ items, cols = 'md:grid-cols-3', onItemClick }) {
   return (
     <motion.div
-      className={`grid grid-cols-1 ${cols} gap-6`}
+      className={`grid grid-cols-1 ${cols} gap-6 items-start`}
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount: 0.2 }}
