@@ -372,19 +372,26 @@ export default function Content() {
         as clicking its card anywhere else on this page. Falls back to
         the plain gradient/pattern (no hero video loaded yet, or there
         are none) so nothing looks broken before the fetch resolves. */}
-<section className="relative overflow-hidden bg-gradient-to-br from-secondary via-[#6B3FE0] to-primary h-auto pb-8 lg:h-[380px] lg:pb-0">
+<section className="relative overflow-hidden bg-gradient-to-br from-secondary via-[#6B3FE0] to-primary h-auto pb-8 lg:h-[calc(100vh-4.5rem)] lg:pb-0">
   <div className="absolute inset-0 opacity-20 mix-blend-soft-light" style={{ backgroundImage: `url(${contentBg})`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
 
-  <motion.img
-    src={heroGirl}
-    alt=""
-    initial={{ opacity: 0, x: 30 }}
-    animate={{ opacity: 1, x: 0 }}
-    transition={{ duration: 0.6, delay: 0.15 }}
-    className="hidden lg:block absolute -bottom-3 right-6 h-[220px] xl:h-[250px] w-auto pointer-events-none z-0"
-  />
+  {/* Structurally absent whenever a hero video is active, not just
+      covered by it - mode="wait" below fully unmounts the outgoing
+      video before mounting the next one, so during that rotation gap
+      nothing was covering this image and it flashed through every few
+      seconds even while videos were actively playing. */}
+  {!activeHeroVideo && (
+    <motion.img
+      src={heroGirl}
+      alt=""
+      initial={{ opacity: 0, x: 30 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.6, delay: 0.15 }}
+      className="hidden lg:block absolute -bottom-3 right-6 h-[220px] xl:h-[250px] w-auto pointer-events-none z-0"
+    />
+  )}
 
-  <AnimatePresence mode="wait">
+  <AnimatePresence>
     {activeHeroVideo && (
       <motion.div
         key={activeHeroVideo.id}
