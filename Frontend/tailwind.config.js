@@ -19,8 +19,13 @@ export default {
         xl3: '28px',
       },
       fontFamily: {
-        display: ['"Playfair Display"', 'serif'],
-        body: ['"Lato"', 'sans-serif'],
+        display: ['"Poppins"', 'sans-serif'],
+        body: ['"Inter"', 'sans-serif'],
+        // About.jsx only - see index.css's .about-page override. Kept as
+        // named utilities rather than inline styles so they stay easy
+        // to find/change later.
+        'about-display': ['"Playfair Display"', 'serif'],
+        'about-body': ['"Lato"', 'sans-serif'],
       },
       boxShadow: {
         glass: '0 8px 32px rgba(45, 42, 74, 0.08)',

@@ -28,7 +28,7 @@ const CORE_VALUES = [
 
 export default function About() {
   return (
-    <div className="min-h-screen bg-surface bg-dot-grid">
+    <div className="min-h-screen bg-surface bg-dot-grid about-page">
       {/* Hero */}
       <section className="relative overflow-hidden bg-gradient-to-br from-ink via-primary to-secondary py-16 sm:py-20">
         <div className="absolute inset-0 pattern-stars pointer-events-none" />
@@ -57,7 +57,7 @@ export default function About() {
             </motion.h1>
             <motion.p
               initial="hidden" animate="visible" variants={fadeUp} transition={{ delay: 0.1 }}
-              className="font-display italic text-white/85 text-lg sm:text-xl mb-6"
+              className="font-about-display italic text-white/85 text-lg sm:text-xl mb-6"
             >
               Three sisters. One purpose. Jesus.
             </motion.p>

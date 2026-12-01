@@ -25,6 +25,16 @@ h1, h2, h3, h4 {
   @apply font-display;
 }
 
+/* About.jsx opted into a different font pairing for itself only - the
+   rest of the site keeps Poppins/Inter (font-display/font-body above).
+   Scoped under this one class so no other page is affected. */
+.about-page {
+  @apply font-about-body;
+}
+.about-page h1, .about-page h2, .about-page h3, .about-page h4 {
+  @apply font-about-display;
+}
+
 /* A faint scattered-sparkle texture for dark/gradient hero bands (e.g.
    About.jsx) — the dot-grid above is tuned for light surfaces and would
    barely show against a dark gradient, so this is its dark-background
