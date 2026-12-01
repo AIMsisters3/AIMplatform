@@ -49,6 +49,7 @@ const staggerContainer = {
  * page's centerpiece, not blend into an admin-growable list.
  */
 function ProphecyCard({ s }) {
+  const { t } = useLanguage();
   const hardcoded = PROPHECY_HARDCODED_COVERS[s.slug];
 
   // Already-finished artwork (title/subtitle/reference baked in) - shown
@@ -70,7 +71,7 @@ function ProphecyCard({ s }) {
         <div className="absolute inset-0 bg-gradient-to-t from-ink/35 via-transparent to-transparent" />
         <div className="absolute bottom-5 left-6">
           <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-ink text-xs font-bold shadow-glass group-hover:bg-accent group-hover:text-white transition-colors">
-            Explore <ArrowRight className="w-3.5 h-3.5" />
+            {t('bible_studies_explore')} <ArrowRight className="w-3.5 h-3.5" />
           </span>
         </div>
       </Link>
@@ -82,8 +83,8 @@ function ProphecyCard({ s }) {
       to={`/series/${s.slug}`}
       coverImage={s.cover_image}
       title={s.title}
-      meta={`${s.episode_count} ${Number(s.episode_count) === 1 ? 'study' : 'studies'}`}
-      badge="Prophecy"
+      meta={`${s.episode_count} ${t(Number(s.episode_count) === 1 ? 'bible_studies_study_one' : 'bible_studies_study_many')}`}
+      badge={t('bible_studies_badge_prophecy')}
       badgeIcon={ScrollText}
       placeholderIcon={ScrollText}
       accent
@@ -134,6 +135,7 @@ function CollectionCard({ to, coverImage, title, meta, badge, badgeIcon: BadgeIc
 
 /** A lighter card for the general (admin-created, non-Prophecy) series row. */
 function SeriesCard({ s }) {
+  const { t } = useLanguage();
   return (
     <Link to={`/series/${s.slug}`} className="group glass-card overflow-hidden hover:-translate-y-1 transition-transform block">
       <div className="h-36 bg-brand-gradient-soft overflow-hidden relative">
@@ -153,7 +155,7 @@ function SeriesCard({ s }) {
       </div>
       <div className="p-4">
         <h3 className="font-display font-semibold text-sm leading-snug line-clamp-1 mb-1">{s.title}</h3>
-        <p className="text-xs text-ink/50">{s.episode_count} {Number(s.episode_count) === 1 ? 'study' : 'studies'}</p>
+        <p className="text-xs text-ink/50">{s.episode_count} {t(Number(s.episode_count) === 1 ? 'bible_studies_study_one' : 'bible_studies_study_many')}</p>
       </div>
     </Link>
   );
@@ -209,13 +211,13 @@ function StudyTile({ to, icon: Icon, title, meta }) {
 }
 
 const FORMAT_TILE = {
-  audio: { icon: Headphones, label: 'Audio' },
-  pdf: { icon: FileText, label: 'PDF' },
+  audio: { icon: Headphones, labelKey: 'bible_studies_format_audio' },
+  pdf: { icon: FileText, labelKey: 'bible_studies_format_pdf' },
 };
 
 export default function BibleStudies() {
   const { user } = useAuth();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const [featured, setFeatured] = useState([]);
   const [featuredLoading, setFeaturedLoading] = useState(true);
   const [allSeries, setAllSeries] = useState([]);
@@ -293,19 +295,19 @@ export default function BibleStudies() {
             <span className="w-9 h-9 rounded-2xl bg-white/10 flex items-center justify-center shrink-0">
               <BookOpen className="w-4.5 h-4.5 text-accent" />
             </span>
-            <span className="text-sm font-semibold text-accent tracking-wide uppercase">Bible Study</span>
+            <span className="text-sm font-semibold text-accent tracking-wide uppercase">{t('bible_studies_eyebrow')}</span>
           </motion.div>
           <motion.h1
             initial="hidden" animate="visible" variants={fadeUp} transition={{ delay: 0.05 }}
             className="text-3xl sm:text-4xl md:text-5xl font-display font-extrabold text-white leading-tight mb-3 max-w-2xl break-words [text-shadow:0_2px_20px_rgba(0,0,0,0.35)]"
           >
-            Dig deeper in God's Word
+            {t('bible_studies_hero_title')}
           </motion.h1>
           <motion.p
             initial="hidden" animate="visible" variants={fadeUp} transition={{ delay: 0.1 }}
             className="font-body text-white/85 text-base sm:text-lg mb-8 max-w-xl"
           >
-            Discover Truth. Grow in Faith. Be transformed.
+            {t('bible_studies_hero_subtitle')}
           </motion.p>
 
           <motion.div
@@ -323,7 +325,7 @@ export default function BibleStudies() {
         </div>
 
         <div className="absolute z-20 bottom-5 right-5 sm:bottom-8 sm:right-8">
-          <ExpandingSearchButton value={search} onChange={setSearch} placeholder="Search Bible studies..." />
+          <ExpandingSearchButton value={search} onChange={setSearch} placeholder={t('bible_studies_search_placeholder')} />
         </div>
       </section>
 
@@ -347,11 +349,11 @@ export default function BibleStudies() {
           ) : searchResults.length === 0 ? (
             <div className="glass-card p-10 text-center mb-12">
               <Inbox className="w-8 h-8 text-ink/25 mx-auto mb-3" />
-              <p className="text-ink/50">No Bible studies match "{search}".</p>
+              <p className="text-ink/50">{t('bible_studies_no_match').replace('{q}', search)}</p>
             </div>
           ) : (
             <div className="mb-12">
-              <h2 className="font-display font-bold text-xl mb-4">Search Results</h2>
+              <h2 className="font-display font-bold text-xl mb-4">{t('bible_studies_search_results')}</h2>
               <motion.div
                 className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
                 initial="hidden" animate="visible" variants={staggerContainer}
@@ -370,7 +372,7 @@ export default function BibleStudies() {
                     className="px-6 py-3 rounded-full glass-card font-semibold text-sm disabled:opacity-60 flex items-center gap-2"
                   >
                     {loadingMore && <Loader2 className="w-4 h-4 animate-spin" />}
-                    {loadingMore ? 'Loading...' : 'Load More'}
+                    {loadingMore ? t('generic_loading') : t('generic_load_more')}
                   </button>
                 </div>
               )}
@@ -390,8 +392,8 @@ export default function BibleStudies() {
           {(featuredLoading || featured.length > 0) && (
             <SectionBand
               icon={Sparkles}
-              title="Featured Studies"
-              subtitle="The studies our community is reading and listening to the most."
+              title={t('bible_studies_featured_title')}
+              subtitle={t('bible_studies_featured_subtitle')}
             >
               {featuredLoading ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -406,14 +408,14 @@ export default function BibleStudies() {
                 >
                   {featured.map((item) => {
                     const kind = getItemKind(item);
-                    const { icon, label } = FORMAT_TILE[kind] || FORMAT_TILE.audio;
+                    const { icon, labelKey } = FORMAT_TILE[kind] || FORMAT_TILE.audio;
                     return (
                       <motion.div key={item.id} variants={fadeUp}>
                         <StudyTile
                           to={`/bible-studies/${item.slug}`}
                           icon={icon}
                           title={item.title}
-                          meta={`${label} · ${item.views ?? 0} views`}
+                          meta={`${t(labelKey)} · ${item.views ?? 0} ${t('bible_studies_views_suffix')}`}
                         />
                       </motion.div>
                     );
@@ -427,8 +429,8 @@ export default function BibleStudies() {
           {prophecySeries.length > 0 && (
             <SectionBand
               icon={ScrollText}
-              title="Prophecies"
-              subtitle="Daniel, Revelation and Matthew 24 — unlocking Bible prophecy for the last days."
+              title={t('bible_studies_prophecies_title')}
+              subtitle={t('bible_studies_prophecies_subtitle')}
             >
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
                 {prophecySeries.map((s) => <ProphecyCard key={s.id} s={s} />)}
@@ -442,8 +444,8 @@ export default function BibleStudies() {
           {(readingPlansLoading || readingPlans.length > 0) && (
             <SectionBand
               icon={Calendar}
-              title="Bible Reading Plan"
-              subtitle="Simple day-by-day plans to read through Scripture together."
+              title={t('bible_studies_reading_plan_title')}
+              subtitle={t('bible_studies_reading_plan_subtitle')}
             >
               {readingPlansLoading ? (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -459,8 +461,8 @@ export default function BibleStudies() {
                       to={`/reading-plans/${p.slug}`}
                       coverImage={p.cover_image}
                       title={p.title}
-                      meta={`${p.day_count} ${Number(p.day_count) === 1 ? 'day' : 'days'}`}
-                      badge="Reading Plan"
+                      meta={`${p.day_count} ${t(Number(p.day_count) === 1 ? 'bible_studies_day_one' : 'bible_studies_day_many')}`}
+                      badge={t('bible_studies_badge_reading_plan')}
                       badgeIcon={Calendar}
                       placeholderIcon={Calendar}
                     />
@@ -476,11 +478,11 @@ export default function BibleStudies() {
           {exploreSeries.length > 0 && (
             <SectionBand
               icon={Layers}
-              title="Explore Bible Topics"
-              subtitle="Multi-chapter books and collections to study at your own pace."
+              title={t('bible_studies_explore_topics_title')}
+              subtitle={t('bible_studies_explore_topics_subtitle')}
               action={
                 <Link to="/series?section=bible_study" className="flex items-center gap-1 text-xs font-semibold text-secondary shrink-0">
-                  View All <ArrowRight className="w-3.5 h-3.5" />
+                  {t('generic_view_all')} <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               }
             >
@@ -494,8 +496,8 @@ export default function BibleStudies() {
                       to={`/series/${s.slug}`}
                       coverImage={s.cover_image}
                       title={s.title}
-                      meta={`${s.episode_count} ${Number(s.episode_count) === 1 ? 'chapter' : 'chapters'}`}
-                      badge="Bible Topic"
+                      meta={`${s.episode_count} ${t(Number(s.episode_count) === 1 ? 'bible_studies_chapter_one' : 'bible_studies_chapter_many')}`}
+                      badge={t('bible_studies_badge_topic')}
                       badgeIcon={Layers}
                       placeholderIcon={Layers}
                     />
@@ -510,7 +512,7 @@ export default function BibleStudies() {
             <div className="max-w-7xl mx-auto px-6 py-12">
               <div className="glass-card p-10 text-center">
                 <Inbox className="w-8 h-8 text-ink/25 mx-auto mb-3" />
-                <p className="text-ink/50">No Bible studies published yet.</p>
+                <p className="text-ink/50">{t('bible_studies_empty')}</p>
               </div>
             </div>
           )}
@@ -532,16 +534,16 @@ export default function BibleStudies() {
             <div className="absolute -bottom-10 -right-10 w-64 h-64 rounded-full bg-white/10 blur-3xl pointer-events-none" />
             <Users className="relative z-10 w-8 h-8 text-accent mx-auto mb-4" />
             <h2 className="relative z-10 text-2xl sm:text-3xl font-display font-bold text-white mb-2">
-              Join AIMsisters Community
+              {t('bible_studies_join_title')}
             </h2>
             <p className="relative z-10 text-white/70 max-w-md mx-auto mb-6">
-              Track your study progress, save notes, leave comments, and grow alongside believers around the world.
+              {t('bible_studies_join_text')}
             </p>
             <Link
               to="/login"
               className="relative z-10 inline-block px-8 py-3 rounded-full bg-brand-gradient text-white font-semibold shadow-glass hover:opacity-90 transition"
             >
-              Join Now
+              {t('bible_studies_join_cta')}
             </Link>
           </motion.div>
         </div>

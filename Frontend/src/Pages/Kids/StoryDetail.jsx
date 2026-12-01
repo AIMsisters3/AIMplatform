@@ -5,8 +5,10 @@ import api from '../../api/axios.js';
 import ShareButton from '../../Components/ShareButton.jsx';
 import DownloadButton from '../../Components/DownloadButton.jsx';
 import KidsLikeButton from '../../Components/children/KidsLikeButton.jsx';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 
 export default function StoryDetail() {
+  const { t } = useLanguage();
   const { slug } = useParams();
   const [item, setItem] = useState(null);
   const [related, setRelated] = useState([]);
@@ -32,8 +34,8 @@ export default function StoryDetail() {
   if (!item) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4" style={{ backgroundColor: '#FFF8EC' }}>
-        <p className="text-ink/50 font-medium">We couldn't find that story.</p>
-        <Link to="/kids/stories" className="px-5 py-2.5 rounded-full bg-orange-500 text-white font-bold text-sm">Back to Stories</Link>
+        <p className="text-ink/50 font-medium">{t('kids_story_not_found')}</p>
+        <Link to="/kids/stories" className="px-5 py-2.5 rounded-full bg-orange-500 text-white font-bold text-sm">{t('kids_story_back_to_stories')}</Link>
       </div>
     );
   }
@@ -42,7 +44,7 @@ export default function StoryDetail() {
     <div className="min-h-screen pb-16" style={{ backgroundColor: '#FFF8EC' }}>
       <div className="max-w-3xl mx-auto px-6 pt-8">
         <Link to="/kids/stories" className="inline-flex items-center gap-1.5 text-amber-600 font-bold text-sm mb-5">
-          <ArrowLeft className="w-4 h-4" /> Back to Stories
+          <ArrowLeft className="w-4 h-4" /> {t('kids_story_back_to_stories')}
         </Link>
 
         <div className="rounded-[1.75rem] overflow-hidden shadow-xl bg-black mb-6">
@@ -71,7 +73,7 @@ export default function StoryDetail() {
 
         {related.length > 0 && (
           <div className="mt-10">
-            <h2 className="font-display font-bold text-lg text-ink mb-4">More Stories</h2>
+            <h2 className="font-display font-bold text-lg text-ink mb-4">{t('kids_story_more_stories')}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {related.slice(0, 6).map((s) => (
                 <Link key={s.id} to={`/kids/stories/${s.slug}`} className="group block rounded-2xl overflow-hidden bg-white shadow-md hover:-translate-y-1 transition-transform">

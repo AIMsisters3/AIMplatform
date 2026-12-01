@@ -3,17 +3,19 @@ import { Link } from 'react-router-dom';
 import { Check, Heart, Package, ShoppingCart, ChevronRight } from 'lucide-react';
 import { useCart } from '../context/CartContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useLanguage } from '../context/LanguageContext.jsx';
 import api from '../api/axios.js';
 
-const AVAILABILITY_LABEL = {
+const AVAILABILITY_KEY = {
   in_stock: null, // the common case — no badge needed, keeps the grid calm
-  on_order: 'On Order',
-  out_of_stock: 'Out of Stock',
+  on_order: 'product_on_order',
+  out_of_stock: 'product_out_of_stock',
 };
 
 export default function ProductCard({ product, onWishlistChange }) {
   const { addItem } = useCart();
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [added, setAdded] = useState(false);
   const [wishlisted, setWishlisted] = useState(!!product.is_wishlisted);
   const [wishlistBusy, setWishlistBusy] = useState(false);
@@ -66,11 +68,11 @@ export default function ProductCard({ product, onWishlistChange }) {
         )}
 
         <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5 items-start">
-          {onSale && <span className="px-2.5 py-1 rounded-full bg-accent text-white text-[10px] font-bold">SALE</span>}
-          {!!product.is_new && <span className="px-2.5 py-1 rounded-full bg-secondary text-white text-[10px] font-bold">NEW</span>}
-          {AVAILABILITY_LABEL[availability] && (
+          {onSale && <span className="px-2.5 py-1 rounded-full bg-accent text-white text-[10px] font-bold">{t('product_sale')}</span>}
+          {!!product.is_new && <span className="px-2.5 py-1 rounded-full bg-secondary text-white text-[10px] font-bold">{t('product_new')}</span>}
+          {AVAILABILITY_KEY[availability] && (
             <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${availability === 'on_order' ? 'bg-sky-500 text-white' : 'bg-ink/70 text-white'}`}>
-              {AVAILABILITY_LABEL[availability]}
+              {t(AVAILABILITY_KEY[availability])}
             </span>
           )}
         </div>
@@ -78,7 +80,7 @@ export default function ProductCard({ product, onWishlistChange }) {
         {user && (
           <button
             onClick={handleWishlist}
-            aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+            aria-label={wishlisted ? t('product_remove_wishlist') : t('product_add_wishlist')}
             className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 backdrop-blur shadow-glass flex items-center justify-center hover:scale-110 transition-transform"
           >
             <Heart className={`w-4 h-4 transition-colors ${wishlisted ? 'fill-accent text-accent' : 'text-ink/50'}`} />
@@ -105,7 +107,7 @@ export default function ProductCard({ product, onWishlistChange }) {
           {canQuickAdd ? (
             <button
               onClick={handleAddToCart}
-              aria-label="Add to cart"
+              aria-label={t('product_add_to_cart')}
               className={`shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition ${
                 added ? 'bg-emerald-500 text-white' : 'bg-brand-gradient text-white hover:opacity-90'
               }`}
@@ -114,7 +116,7 @@ export default function ProductCard({ product, onWishlistChange }) {
             </button>
           ) : (
             <span
-              aria-label={(product.variant_count || 0) > 0 ? 'Select options' : 'View details'}
+              aria-label={(product.variant_count || 0) > 0 ? t('product_select_options') : t('product_view_details')}
               className="shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center bg-surface text-ink/40"
             >
               <ChevronRight className="w-3.5 h-3.5" />

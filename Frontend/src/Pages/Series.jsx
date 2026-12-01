@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Layers, PlayCircle, Search, Inbox } from 'lucide-react';
 import api from '../api/axios.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 export default function Series() {
+  const { t } = useLanguage();
   const [searchParams] = useSearchParams();
   // Read once on mount (a deep link like BibleStudies.jsx's "View All" ->
   // /series?section=bible_study) - not a controlled filter UI, so there's
@@ -28,16 +30,16 @@ export default function Series() {
         <span className="w-10 h-10 rounded-2xl bg-brand-gradient-soft flex items-center justify-center shrink-0">
           <Layers className="w-5 h-5 text-secondary" />
         </span>
-        <h1 className="text-3xl font-display font-bold text-ink">Series & Collections</h1>
+        <h1 className="text-3xl font-display font-bold text-ink">{t('series_title')}</h1>
       </div>
-      <p className="text-ink/60 mb-8">Multi-part video series and animations, organized by season and episode.</p>
+      <p className="text-ink/60 mb-8">{t('series_subtitle')}</p>
 
       <div className="relative w-full sm:w-96 mb-10">
         <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-ink/40" />
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search series..."
+          placeholder={t('series_search_placeholder')}
           className="w-full pl-11 pr-4 py-3 rounded-full border border-ink/10 bg-white shadow-glass focus:outline-none focus:ring-2 focus:ring-secondary"
         />
       </div>
@@ -59,8 +61,8 @@ export default function Series() {
           <div className="w-16 h-16 rounded-full bg-brand-gradient-soft flex items-center justify-center mb-4">
             <Inbox className="w-7 h-7 text-secondary" />
           </div>
-          <h3 className="font-display font-semibold text-lg text-ink mb-1">No series published yet</h3>
-          <p className="text-ink/50 text-sm max-w-xs">Check back soon for new multi-part stories and studies.</p>
+          <h3 className="font-display font-semibold text-lg text-ink mb-1">{t('series_empty_title')}</h3>
+          <p className="text-ink/50 text-sm max-w-xs">{t('series_empty_text')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
@@ -75,7 +77,7 @@ export default function Series() {
                   </div>
                 )}
                 <span className="absolute top-3 right-3 px-3 py-1 rounded-full bg-brand-gradient text-white text-xs font-semibold shadow-glass flex items-center gap-1">
-                  <PlayCircle className="w-3.5 h-3.5" /> {s.episode_count} {Number(s.episode_count) === 1 ? 'Episode' : 'Episodes'}
+                  <PlayCircle className="w-3.5 h-3.5" /> {s.episode_count} {Number(s.episode_count) === 1 ? t('series_episode_one') : t('series_episode_many')}
                 </span>
               </div>
               <div className="p-5">

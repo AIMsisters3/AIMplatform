@@ -3,10 +3,12 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, CalendarDays, CheckCircle2, ChevronDown, Circle, Lock } from 'lucide-react';
 import api from '../api/axios.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 export default function ReadingPlanDetail() {
   const { slugOrId } = useParams();
   const { user } = useAuth();
+  const { t } = useLanguage();
 
   const [plan, setPlan] = useState(null);
   const [days, setDays] = useState([]);
@@ -61,7 +63,7 @@ export default function ReadingPlanDetail() {
   if (!plan) {
     return (
       <div className="max-w-3xl mx-auto px-6 py-24 text-ink/50">
-        Reading plan not found. <Link to="/bible-studies" className="text-secondary font-semibold">Back to Bible Studies</Link>
+        {t('reading_plan_not_found')} <Link to="/bible-studies" className="text-secondary font-semibold">{t('series_detail_back_bible_studies')}</Link>
       </div>
     );
   }
@@ -69,7 +71,7 @@ export default function ReadingPlanDetail() {
   return (
     <div className="max-w-3xl mx-auto px-6 py-12">
       <Link to="/bible-studies" className="inline-flex items-center gap-1.5 text-sm text-secondary font-semibold mb-6">
-        <ArrowLeft className="w-4 h-4" /> Back to Bible Studies
+        <ArrowLeft className="w-4 h-4" /> {t('series_detail_back_bible_studies')}
       </Link>
 
       <div className="relative rounded-xl3 overflow-hidden mb-10 shadow-glass aspect-video bg-ink">
@@ -83,7 +85,7 @@ export default function ReadingPlanDetail() {
         <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-6 md:p-8">
           <span className="inline-flex px-3 py-1 rounded-full bg-brand-gradient text-white text-[11px] font-semibold mb-2">
-            {days.length} {days.length === 1 ? 'Day' : 'Days'}
+            {days.length} {days.length === 1 ? t('reading_plan_day_one') : t('reading_plan_day_many')}
           </span>
           <h1 className="text-2xl md:text-3xl font-display font-bold text-white mb-2 break-words">{plan.title}</h1>
           {plan.description && <p className="text-white/80 text-sm md:text-base max-w-2xl line-clamp-2">{plan.description}</p>}
@@ -93,13 +95,13 @@ export default function ReadingPlanDetail() {
       {user ? (
         <div className="glass-card p-6 mb-8">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-display font-semibold">Your Progress</h3>
+            <h3 className="font-display font-semibold">{t('reading_plan_your_progress')}</h3>
             {completed ? (
               <span className="flex items-center gap-1.5 text-sm font-semibold text-emerald-600">
-                <CheckCircle2 className="w-4 h-4" /> Plan Completed
+                <CheckCircle2 className="w-4 h-4" /> {t('reading_plan_completed')}
               </span>
             ) : (
-              <span className="text-sm text-ink/50">Day {Math.min(currentDay, days.length)} of {days.length}</span>
+              <span className="text-sm text-ink/50">{t('reading_plan_day_of').replace('{current}', Math.min(currentDay, days.length)).replace('{total}', days.length)}</span>
             )}
           </div>
           <div className="h-2 rounded-full bg-ink/10 overflow-hidden">
@@ -111,7 +113,7 @@ export default function ReadingPlanDetail() {
         </div>
       ) : (
         <p className="text-sm text-ink/50 mb-8">
-          <Link to="/login" className="text-secondary font-semibold">Sign in</Link> to track your progress through this plan day by day.
+          <Link to="/login" className="text-secondary font-semibold">{t('reading_plan_sign_in_cta')}</Link> {t('reading_plan_sign_in_text')}
         </p>
       )}
 
@@ -139,8 +141,8 @@ export default function ReadingPlanDetail() {
                   )}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold text-secondary mb-0.5">Day {dayNumber}</p>
-                  <h4 className="font-semibold truncate">{day.title || `Day ${dayNumber}`}</h4>
+                  <p className="text-xs font-semibold text-secondary mb-0.5">{t('reading_plan_day_label').replace('{n}', dayNumber)}</p>
+                  <h4 className="font-semibold truncate">{day.title || t('reading_plan_day_label').replace('{n}', dayNumber)}</h4>
                   {day.bible_references && <p className="text-xs text-ink/50 mt-0.5">📖 {day.bible_references}</p>}
                 </div>
                 <ChevronDown className={`w-4 h-4 text-ink/40 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
@@ -154,7 +156,7 @@ export default function ReadingPlanDetail() {
                       disabled={saving}
                       className="px-5 py-2 rounded-full bg-brand-gradient text-white text-xs font-semibold shadow-glass hover:opacity-90 transition disabled:opacity-50"
                     >
-                      {saving ? 'Saving...' : 'Mark Day Complete'}
+                      {saving ? t('reading_plan_saving') : t('reading_plan_mark_complete')}
                     </button>
                   )}
                 </div>

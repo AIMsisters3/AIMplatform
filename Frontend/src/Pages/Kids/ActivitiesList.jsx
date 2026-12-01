@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Puzzle, ArrowLeft, Inbox } from 'lucide-react';
 import api from '../../api/axios.js';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 
 export default function ActivitiesList() {
+  const { t } = useLanguage();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -21,15 +23,15 @@ export default function ActivitiesList() {
       <section className="bg-gradient-to-br from-emerald-400 to-teal-500 pt-10 pb-14 px-6">
         <div className="max-w-5xl mx-auto">
           <Link to="/kids" className="inline-flex items-center gap-1.5 text-white/90 font-bold text-sm mb-4">
-            <ArrowLeft className="w-4 h-4" /> Back to Little Lights
+            <ArrowLeft className="w-4 h-4" /> {t('kids_back_to_hub')}
           </Link>
           <div className="flex items-center gap-3 mb-2">
             <span className="w-12 h-12 rounded-full bg-white/25 flex items-center justify-center shrink-0">
               <Puzzle className="w-6 h-6 text-white" />
             </span>
-            <h1 className="font-display font-extrabold text-3xl sm:text-4xl text-white">Bible Activities</h1>
+            <h1 className="font-display font-extrabold text-3xl sm:text-4xl text-white">{t('kids_activities_title')}</h1>
           </div>
-          <p className="text-white/90 font-medium">Play a quiz and see how much you know!</p>
+          <p className="text-white/90 font-medium">{t('kids_activities_subtitle')}</p>
         </div>
       </section>
 
@@ -41,7 +43,7 @@ export default function ActivitiesList() {
         ) : items.length === 0 ? (
           <div className="flex flex-col items-center text-center py-20">
             <Inbox className="w-10 h-10 text-ink/25 mb-3" />
-            <p className="text-ink/50 font-medium">No activities yet - check back soon!</p>
+            <p className="text-ink/50 font-medium">{t('kids_activities_empty')}</p>
           </div>
         ) : (
           <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" initial="hidden" animate="visible"
@@ -55,7 +57,7 @@ export default function ActivitiesList() {
                   </span>
                   <h3 className="font-display font-bold text-lg text-ink leading-snug mb-1">{a.title}</h3>
                   {a.description && <p className="text-xs text-ink/50 line-clamp-2 mb-2">{a.description}</p>}
-                  <p className="text-[11px] font-bold text-emerald-600">{a.question_count} {a.question_count === 1 ? 'question' : 'questions'}</p>
+                  <p className="text-[11px] font-bold text-emerald-600">{a.question_count} {a.question_count === 1 ? t('kids_question_one') : t('kids_question_many')}</p>
                 </Link>
               </motion.div>
             ))}

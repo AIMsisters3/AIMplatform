@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { Printer, AlertCircle, Pencil, Check, Loader2, Trash2, BookOpen } from 'lucide-react';
 import api from '../api/axios.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useLanguage } from '../context/LanguageContext.jsx';
 import logo from '../assets/lg.png';
 
 function autoGrow(el) {
@@ -17,6 +18,7 @@ function fmtDate(s) {
 }
 
 export default function NoteDetail() {
+  const { t } = useLanguage();
   const { id } = useParams();
   const { user } = useAuth();
 
@@ -43,7 +45,7 @@ export default function NoteDetail() {
         setBody(item?.body || '');
       })
       .catch((err) => {
-        if (!cancelled) setError(err.response?.data?.message || 'This note could not be loaded.');
+        if (!cancelled) setError(err.response?.data?.message || t('note_load_error'));
       })
       .finally(() => !cancelled && setLoading(false));
     return () => { cancelled = true; };
@@ -76,20 +78,20 @@ export default function NoteDetail() {
   }
 
   async function handleDelete() {
-    if (!confirm('Delete this note? This cannot be undone.')) return;
+    if (!confirm(t('note_delete_confirm'))) return;
     await api.delete(`/notes/${id}`);
     window.location.href = '/notes';
   }
 
   if (loading) {
-    return <div className="max-w-3xl mx-auto px-6 py-16 text-center text-ink/50">Loading note...</div>;
+    return <div className="max-w-3xl mx-auto px-6 py-16 text-center text-ink/50">{t('note_loading')}</div>;
   }
   if (error || !note) {
     return (
       <div className="max-w-3xl mx-auto px-6 py-16 text-center">
         <AlertCircle className="w-10 h-10 mx-auto text-red-400 mb-3" />
-        <p className="text-ink/60">{error || 'Note not found.'}</p>
-        <Link to="/notes" className="text-secondary text-sm font-semibold mt-4 inline-block">Back to My Notes</Link>
+        <p className="text-ink/60">{error || t('note_not_found')}</p>
+        <Link to="/notes" className="text-secondary text-sm font-semibold mt-4 inline-block">{t('note_back_to_mine')}</Link>
       </div>
     );
   }
@@ -97,19 +99,19 @@ export default function NoteDetail() {
   return (
     <div className="min-h-screen bg-ink/5 print:bg-white">
       <div className="max-w-3xl mx-auto px-4 py-6 print:hidden flex items-center justify-between flex-wrap gap-3">
-        <Link to="/notes" className="text-sm text-ink/50 hover:text-ink">&larr; Back to My Notes</Link>
+        <Link to="/notes" className="text-sm text-ink/50 hover:text-ink">&larr; {t('note_back_to_mine')}</Link>
         <div className="flex items-center gap-2">
           {editing ? (
             <>
               <span className="flex items-center gap-1.5 text-xs text-ink/40 mr-1">
-                {saveStatus === 'saving' && <><Loader2 className="w-3 h-3 animate-spin" /> Saving...</>}
-                {saveStatus === 'saved' && <><Check className="w-3 h-3 text-emerald-500" /> Saved</>}
+                {saveStatus === 'saving' && <><Loader2 className="w-3 h-3 animate-spin" /> {t('note_saving')}</>}
+                {saveStatus === 'saved' && <><Check className="w-3 h-3 text-emerald-500" /> {t('note_saved')}</>}
               </span>
               <button
                 onClick={finishEditing}
                 className="px-4 py-2 rounded-xl2 bg-brand-gradient text-white text-sm font-semibold shadow-glass"
               >
-                Done Editing
+                {t('note_done_editing')}
               </button>
             </>
           ) : (
@@ -118,17 +120,17 @@ export default function NoteDetail() {
                 onClick={() => setEditing(true)}
                 className="flex items-center gap-2 px-4 py-2 rounded-xl2 glass-card text-sm font-semibold"
               >
-                <Pencil className="w-4 h-4" /> Edit
+                <Pencil className="w-4 h-4" /> {t('note_edit')}
               </button>
               <button
                 onClick={() => window.print()}
                 className="flex items-center gap-2 px-4 py-2 rounded-xl2 bg-brand-gradient text-white text-sm font-semibold shadow-glass"
               >
-                <Printer className="w-4 h-4" /> Print / Save as PDF
+                <Printer className="w-4 h-4" /> {t('note_print')}
               </button>
               <button
                 onClick={handleDelete}
-                aria-label="Delete note"
+                aria-label={t('note_delete')}
                 className="w-10 h-10 rounded-xl2 glass-card flex items-center justify-center text-ink/40 hover:text-red-500"
               >
                 <Trash2 className="w-4 h-4" />
@@ -143,7 +145,7 @@ export default function NoteDetail() {
           <img src={logo} alt="AIMsisters logo" className="h-10 w-auto" />
           <div>
             <p className="font-display font-bold text-ink">AIMsisters</p>
-            <p className="text-xs text-ink/40">Bible Study Notes</p>
+            <p className="text-xs text-ink/40">{t('note_header_label')}</p>
           </div>
         </div>
 
@@ -151,12 +153,12 @@ export default function NoteDetail() {
           <input
             value={title}
             onChange={(e) => { setTitle(e.target.value); queueAutosave(e.target.value, body); }}
-            placeholder="Note title"
+            placeholder={t('note_title_placeholder')}
             className="w-full text-2xl md:text-3xl font-display font-bold text-ink mb-3 border-b border-ink/10 focus:outline-none focus:border-secondary pb-2"
           />
         ) : (
           <h1 className="text-2xl md:text-3xl font-display font-bold text-ink mb-3">
-            {note.title || 'Untitled Note'}
+            {note.title || t('notes_untitled')}
           </h1>
         )}
 
@@ -166,8 +168,8 @@ export default function NoteDetail() {
               <BookOpen className="w-4 h-4 text-secondary" /> {note.study_title}
             </Link>
           )}
-          <span>Created {fmtDate(note.created_at)}</span>
-          {note.updated_at && note.updated_at !== note.created_at && <span>Updated {fmtDate(note.updated_at)}</span>}
+          <span>{t('note_created')} {fmtDate(note.created_at)}</span>
+          {note.updated_at && note.updated_at !== note.created_at && <span>{t('note_updated')} {fmtDate(note.updated_at)}</span>}
         </div>
 
         {editing ? (
@@ -185,7 +187,7 @@ export default function NoteDetail() {
         )}
 
         <p className="text-sm text-ink/50 italic mt-10 pt-6 border-t border-ink/10">
-          Notes by {user?.name || 'you'}
+          {t('note_notes_by')} {user?.name || t('note_you')}
         </p>
       </div>
 

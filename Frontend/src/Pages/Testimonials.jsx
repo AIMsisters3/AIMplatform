@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Quote, Loader2 } from 'lucide-react';
 import TestimonialCard from '../Components/TestimonialCard.jsx';
 import { usePaginatedList } from '../hooks/usePaginatedList.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -21,6 +22,7 @@ const staggerContainer = {
  * Home's own Testimonies section.
  */
 export default function Testimonials() {
+  const { t } = useLanguage();
   const { items, loading, loadingMore, hasMore, loadMore } = usePaginatedList('/testimonials', {}, 12);
 
   return (
@@ -33,10 +35,10 @@ export default function Testimonials() {
               <Quote className="w-6 h-6 text-white" />
             </span>
             <h1 className="text-3xl sm:text-4xl font-display font-extrabold text-white tracking-tight mb-3">
-              Testimonies
+              {t('testimonials_title')}
             </h1>
             <p className="text-white/80 text-sm sm:text-base">
-              Real stories from our community of how God has worked in their lives.
+              {t('testimonials_subtitle')}
             </p>
           </motion.div>
         </div>
@@ -50,9 +52,9 @@ export default function Testimonials() {
         ) : items.length === 0 ? (
           <div className="text-center py-16">
             <Quote className="w-10 h-10 text-ink/20 mx-auto mb-3" />
-            <p className="text-ink/50">No testimonies have been shared yet.</p>
+            <p className="text-ink/50">{t('testimonials_empty')}</p>
             <Link to="/" className="inline-block mt-4 text-sm font-semibold text-secondary hover:text-ink transition">
-              ← Back to Home
+              ← {t('generic_back_to_home')}
             </Link>
           </div>
         ) : (
@@ -73,7 +75,7 @@ export default function Testimonials() {
                   disabled={loadingMore}
                   className="px-7 py-3 rounded-full bg-white text-secondary font-semibold shadow-glass border border-secondary/15 hover:bg-secondary/5 transition disabled:opacity-60"
                 >
-                  {loadingMore ? 'Loading...' : 'Load More'}
+                  {loadingMore ? t('generic_loading') : t('generic_load_more')}
                 </button>
               </div>
             )}

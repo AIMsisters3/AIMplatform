@@ -4,10 +4,12 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, Quote, Lightbulb, HelpCircle, BookHeart, Puzzle, CheckCircle2, PartyPopper } from 'lucide-react';
 import api from '../../api/axios.js';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 
 export default function LessonDetail() {
   const { slug } = useParams();
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [item, setItem] = useState(null);
   const [loading, setLoading] = useState(true);
   const [completed, setCompleted] = useState(false);
@@ -41,8 +43,8 @@ export default function LessonDetail() {
   if (!item) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4" style={{ backgroundColor: '#FFF8EC' }}>
-        <p className="text-ink/50 font-medium">We couldn't find that lesson.</p>
-        <Link to="/kids/lessons" className="px-5 py-2.5 rounded-full bg-sky-500 text-white font-bold text-sm">Back to Lessons</Link>
+        <p className="text-ink/50 font-medium">{t('kids_lesson_not_found')}</p>
+        <Link to="/kids/lessons" className="px-5 py-2.5 rounded-full bg-sky-500 text-white font-bold text-sm">{t('kids_lesson_back_to_lessons')}</Link>
       </div>
     );
   }
@@ -54,7 +56,7 @@ export default function LessonDetail() {
         <div className="absolute inset-0 bg-gradient-to-t from-[#FFF8EC] via-transparent to-transparent" />
         <div className="relative z-10 max-w-3xl mx-auto px-6 pt-6 h-full flex flex-col justify-between">
           <Link to="/kids/lessons" className="inline-flex items-center gap-1.5 text-white font-bold text-sm w-fit">
-            <ArrowLeft className="w-4 h-4" /> Back to Lessons
+            <ArrowLeft className="w-4 h-4" /> {t('kids_lesson_back_to_lessons')}
           </Link>
           <div className="pb-6">
             {item.topic && <span className="text-xs font-bold text-white/90 uppercase tracking-wide">{item.topic}</span>}
@@ -91,7 +93,7 @@ export default function LessonDetail() {
           <div className="rounded-[1.75rem] bg-amber-50 p-6 sm:p-8">
             <div className="flex items-center gap-2 mb-4">
               <Lightbulb className="w-5 h-5 text-amber-500" />
-              <h2 className="font-display font-bold text-lg text-ink">Things to Remember</h2>
+              <h2 className="font-display font-bold text-lg text-ink">{t('kids_lesson_things_to_remember')}</h2>
             </div>
             <ul className="space-y-2">
               {item.key_points.map((p, i) => (
@@ -107,7 +109,7 @@ export default function LessonDetail() {
           <div className="rounded-[1.75rem] bg-sky-50 p-6 sm:p-8">
             <div className="flex items-center gap-2 mb-4">
               <HelpCircle className="w-5 h-5 text-sky-500" />
-              <h2 className="font-display font-bold text-lg text-ink">Think About It</h2>
+              <h2 className="font-display font-bold text-lg text-ink">{t('kids_lesson_think_about_it')}</h2>
             </div>
             <ul className="space-y-2">
               {item.reflection_questions.map((q, i) => <li key={i} className="text-ink/70">{q}</li>)}
@@ -119,7 +121,7 @@ export default function LessonDetail() {
           <div>
             <div className="flex items-center gap-2 mb-4">
               <BookHeart className="w-5 h-5 text-orange-500" />
-              <h2 className="font-display font-bold text-lg text-ink">Related Bible Stories</h2>
+              <h2 className="font-display font-bold text-lg text-ink">{t('kids_lesson_related_stories')}</h2>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
               {item.related_stories.map((s) => (
@@ -135,16 +137,16 @@ export default function LessonDetail() {
           <div>
             <div className="flex items-center gap-2 mb-4">
               <Puzzle className="w-5 h-5 text-emerald-500" />
-              <h2 className="font-display font-bold text-lg text-ink">Activities for This Lesson</h2>
+              <h2 className="font-display font-bold text-lg text-ink">{t('kids_lesson_activities_title')}</h2>
             </div>
             <div className="space-y-3">
               {item.activities.map((a) => (
                 <Link key={a.id} to={`/kids/activities/${a.slug}`} className="flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 p-5 shadow-md hover:-translate-y-0.5 transition-transform">
                   <div>
                     <p className="font-display font-bold text-white">{a.title}</p>
-                    <p className="text-white/80 text-xs">{a.question_count} {a.question_count === 1 ? 'question' : 'questions'}</p>
+                    <p className="text-white/80 text-xs">{a.question_count} {a.question_count === 1 ? t('kids_question_one') : t('kids_question_many')}</p>
                   </div>
-                  <span className="px-4 py-2 rounded-full bg-white/25 text-white font-bold text-xs shrink-0">Play →</span>
+                  <span className="px-4 py-2 rounded-full bg-white/25 text-white font-bold text-xs shrink-0">{t('kids_lesson_play')}</span>
                 </Link>
               ))}
             </div>
@@ -153,14 +155,14 @@ export default function LessonDetail() {
 
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="pt-4 text-center">
           {!user ? (
-            <p className="text-ink/40 text-sm">Sign in to save your progress on this lesson.</p>
+            <p className="text-ink/40 text-sm">{t('kids_lesson_sign_in_progress')}</p>
           ) : completed ? (
             <div className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-emerald-500 text-white font-bold">
-              <PartyPopper className="w-5 h-5" /> Lesson Complete! Great job!
+              <PartyPopper className="w-5 h-5" /> {t('kids_lesson_complete_cheer')}
             </div>
           ) : (
             <button onClick={markComplete} disabled={saving} className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-sky-500 to-blue-500 text-white font-bold shadow-lg disabled:opacity-60">
-              <CheckCircle2 className="w-5 h-5" /> {saving ? 'Saving...' : "I've Finished This Lesson!"}
+              <CheckCircle2 className="w-5 h-5" /> {saving ? t('reading_plan_saving') : t('kids_lesson_finish_button')}
             </button>
           )}
         </motion.div>

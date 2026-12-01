@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import api from '../../api/axios.js';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 
 function emptyAnswerFor(question) {
   switch (question.type) {
@@ -17,12 +18,12 @@ function emptyAnswerFor(question) {
   }
 }
 
-function QuestionCard({ question, answer, onChange }) {
+function QuestionCard({ question, answer, onChange, t }) {
   if (question.type === 'fill_blank') {
     return (
       <input
         autoFocus value={answer.text} onChange={(e) => onChange({ text: e.target.value })}
-        placeholder="Type your answer..."
+        placeholder={t('kids_activity_fill_blank_placeholder')}
         className="w-full px-5 py-4 rounded-2xl border-2 border-ink/10 text-lg font-medium focus:outline-none focus:border-secondary focus:ring-4 focus:ring-secondary/20"
       />
     );
@@ -43,7 +44,7 @@ function QuestionCard({ question, answer, onChange }) {
               }}
               className="flex-1 px-3 py-2.5 rounded-xl border-2 border-ink/10 font-medium focus:outline-none focus:border-secondary"
             >
-              <option value="">Choose...</option>
+              <option value="">{t('kids_activity_choose_option')}</option>
               {question.match_pool.map((v) => <option key={v} value={v}>{v}</option>)}
             </select>
           </div>
@@ -98,7 +99,7 @@ function QuestionCard({ question, answer, onChange }) {
   );
 }
 
-function ResultScreen({ result, lessonId, lessonSlug, onRetry }) {
+function ResultScreen({ result, lessonId, lessonSlug, onRetry, t }) {
   const celebrate = result.score_percent >= 80;
   return (
     <div className="max-w-2xl mx-auto px-6 py-10">
@@ -117,7 +118,7 @@ function ResultScreen({ result, lessonId, lessonSlug, onRetry }) {
         </span>
         <p className="font-display font-extrabold text-4xl text-ink mb-1">{result.score_percent}%</p>
         <p className="text-lg font-bold text-ink/70 mb-1">{result.message}</p>
-        <p className="text-sm text-ink/40">{result.correct_count} of {result.total_questions} correct{result.is_best ? ' · New best score!' : ''}</p>
+        <p className="text-sm text-ink/40">{t('kids_activity_correct_summary').replace('{correct}', result.correct_count).replace('{total}', result.total_questions)}{result.is_best ? t('kids_activity_new_best') : ''}</p>
       </motion.div>
 
       <div className="space-y-3 mb-8">
@@ -128,7 +129,7 @@ function ResultScreen({ result, lessonId, lessonSlug, onRetry }) {
               <div className="min-w-0">
                 <p className="font-semibold text-ink text-sm">{i + 1}. {q.prompt}</p>
                 {!q.is_correct && q.correct_answer?.length > 0 && (
-                  <p className="text-xs text-emerald-700 font-medium mt-1">Correct answer: {q.correct_answer.join(', ')}</p>
+                  <p className="text-xs text-emerald-700 font-medium mt-1">{t('kids_activity_correct_answer_prefix')}{q.correct_answer.join(', ')}</p>
                 )}
                 {q.explanation && <p className="text-xs text-ink/50 mt-1 italic">{q.explanation}</p>}
               </div>
@@ -139,10 +140,10 @@ function ResultScreen({ result, lessonId, lessonSlug, onRetry }) {
 
       <div className="flex flex-wrap items-center justify-center gap-3">
         <button onClick={onRetry} className="flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-bold shadow-lg">
-          <RotateCcw className="w-4 h-4" /> Try Again
+          <RotateCcw className="w-4 h-4" /> {t('kids_activity_try_again')}
         </button>
         <Link to={lessonId ? `/kids/lessons/${lessonSlug}` : '/kids/activities'} className="px-6 py-3 rounded-full bg-white border-2 border-ink/10 text-ink font-bold">
-          {lessonId ? 'Back to Lesson' : 'Back to Activities'}
+          {lessonId ? t('kids_activity_back_to_lesson') : t('kids_activity_back_to_activities')}
         </Link>
       </div>
     </div>
@@ -152,6 +153,7 @@ function ResultScreen({ result, lessonId, lessonSlug, onRetry }) {
 export default function ActivityPlayer() {
   const { slug } = useParams();
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [activity, setActivity] = useState(null);
   const [loading, setLoading] = useState(true);
   const [index, setIndex] = useState(0);
@@ -183,8 +185,8 @@ export default function ActivityPlayer() {
   if (!activity) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4" style={{ backgroundColor: '#FFF8EC' }}>
-        <p className="text-ink/50 font-medium">We couldn't find that activity.</p>
-        <Link to="/kids/activities" className="px-5 py-2.5 rounded-full bg-emerald-500 text-white font-bold text-sm">Back to Activities</Link>
+        <p className="text-ink/50 font-medium">{t('kids_activity_not_found')}</p>
+        <Link to="/kids/activities" className="px-5 py-2.5 rounded-full bg-emerald-500 text-white font-bold text-sm">{t('kids_activity_back_to_activities')}</Link>
       </div>
     );
   }
@@ -192,9 +194,9 @@ export default function ActivityPlayer() {
   if (!user) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 text-center px-6" style={{ backgroundColor: '#FFF8EC' }}>
-        <p className="font-display font-bold text-xl text-ink">Sign in to play "{activity.title}"!</p>
-        <p className="text-ink/50 max-w-xs">Signing in lets us save your score so you can see how you improve.</p>
-        <Link to="/login" className="px-6 py-3 rounded-full bg-emerald-500 text-white font-bold shadow-lg">Sign In</Link>
+        <p className="font-display font-bold text-xl text-ink">{t('kids_activity_sign_in_prompt').replace('{title}', activity.title)}</p>
+        <p className="text-ink/50 max-w-xs">{t('kids_activity_sign_in_text')}</p>
+        <Link to="/login" className="px-6 py-3 rounded-full bg-emerald-500 text-white font-bold shadow-lg">{t('kids_hub_sign_in')}</Link>
       </div>
     );
   }
@@ -202,7 +204,7 @@ export default function ActivityPlayer() {
   if (result) {
     return (
       <div className="min-h-screen" style={{ backgroundColor: '#FFF8EC' }}>
-        <ResultScreen result={result} lessonId={activity.lesson_id} lessonSlug={activity.lesson_slug} onRetry={load} />
+        <ResultScreen result={result} lessonId={activity.lesson_id} lessonSlug={activity.lesson_slug} onRetry={load} t={t} />
       </div>
     );
   }
@@ -220,7 +222,7 @@ export default function ActivityPlayer() {
       });
       setResult(r.data.data);
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not submit your answers. Please try again.');
+      setError(err.response?.data?.message || t('kids_activity_submit_error'));
     } finally {
       setSubmitting(false);
     }
@@ -230,7 +232,7 @@ export default function ActivityPlayer() {
     <div className="min-h-screen" style={{ backgroundColor: '#FFF8EC' }}>
       <div className="max-w-2xl mx-auto px-6 py-8">
         <Link to="/kids/activities" className="inline-flex items-center gap-1.5 text-emerald-600 font-bold text-sm mb-6">
-          <ArrowLeft className="w-4 h-4" /> Back to Activities
+          <ArrowLeft className="w-4 h-4" /> {t('kids_activity_back_to_activities')}
         </Link>
 
         <div className="flex items-center justify-between mb-2">
@@ -249,7 +251,7 @@ export default function ActivityPlayer() {
           >
             {question.image_url && <img src={question.image_url} alt="" className="w-full max-h-56 object-contain rounded-2xl mb-5" />}
             <h2 className="font-display font-bold text-xl text-ink mb-6">{question.prompt}</h2>
-            <QuestionCard question={question} answer={answers[question.id]} onChange={(next) => setAnswers((a) => ({ ...a, [question.id]: next }))} />
+            <QuestionCard question={question} answer={answers[question.id]} onChange={(next) => setAnswers((a) => ({ ...a, [question.id]: next }))} t={t} />
           </motion.div>
         </AnimatePresence>
 
@@ -260,15 +262,15 @@ export default function ActivityPlayer() {
             onClick={() => setIndex((i) => Math.max(0, i - 1))} disabled={index === 0}
             className="flex items-center gap-1 px-5 py-3 rounded-full bg-white border-2 border-ink/10 text-ink font-bold disabled:opacity-30"
           >
-            <ChevronLeft className="w-4 h-4" /> Back
+            <ChevronLeft className="w-4 h-4" /> {t('kids_activity_back')}
           </button>
           {isLast ? (
             <button onClick={submit} disabled={submitting} className="flex items-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-bold shadow-lg disabled:opacity-60">
-              {submitting ? 'Checking...' : 'Submit'} <CheckCircle2 className="w-4 h-4" />
+              {submitting ? t('kids_activity_checking') : t('generic_submit')} <CheckCircle2 className="w-4 h-4" />
             </button>
           ) : (
             <button onClick={() => setIndex((i) => i + 1)} className="flex items-center gap-1 px-7 py-3 rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-bold shadow-lg">
-              Next <ArrowRight className="w-4 h-4" />
+              {t('kids_activity_next')} <ArrowRight className="w-4 h-4" />
             </button>
           )}
         </div>

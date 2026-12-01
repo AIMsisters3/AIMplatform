@@ -18,6 +18,7 @@ const fadeUp = {
 // thumbnail becomes the backdrop when one exists; otherwise a plain
 // gradient card (never a fabricated stock photo).
 function LeadStory({ item, onClick }) {
+  const { t } = useLanguage();
   return (
     <motion.button
       onClick={onClick}
@@ -40,7 +41,7 @@ function LeadStory({ item, onClick }) {
       <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-ink/10" />
       <div className="relative z-10 p-6 sm:p-9 max-w-2xl">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent text-white text-[11px] font-bold uppercase tracking-wide mb-3 shadow-glass">
-          Latest Story
+          {t('news_latest_story')}
         </span>
         <h2 className="font-display font-extrabold text-white text-2xl sm:text-3xl md:text-4xl leading-tight mb-2 line-clamp-3 break-words">
           {item.title}
@@ -55,7 +56,7 @@ function LeadStory({ item, onClick }) {
 }
 
 export default function News() {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const [activeItem, setActiveItem] = useState(null);
 
   const { items, loading, loadingMore, hasMore, loadMore } = usePaginatedList('/news', { language });
@@ -90,7 +91,7 @@ export default function News() {
             transition={{ delay: 0.05 }}
             className="text-3xl sm:text-4xl md:text-5xl font-display font-extrabold text-white leading-none tracking-tight mb-3 break-words"
           >
-            Ministry News
+            {t('news_hero_title')}
           </motion.h1>
           <motion.p
             initial="hidden"
@@ -99,7 +100,7 @@ export default function News() {
             transition={{ delay: 0.1 }}
             className="font-body text-white/70 text-sm sm:text-base md:text-lg max-w-xl"
           >
-            Stay up to date with what God is doing across the ministry — announcements, stories of impact, and updates from the field.
+            {t('news_hero_text')}
           </motion.p>
         </div>
       </section>
@@ -112,8 +113,8 @@ export default function News() {
             <div className="w-16 h-16 rounded-full bg-brand-gradient-soft flex items-center justify-center mb-4">
               <Newspaper className="w-7 h-7 text-secondary" />
             </div>
-            <h3 className="font-display font-semibold text-lg text-ink mb-1">No news yet</h3>
-            <p className="text-ink/50 text-sm max-w-xs">Check back soon for ministry updates.</p>
+            <h3 className="font-display font-semibold text-lg text-ink mb-1">{t('news_none_yet')}</h3>
+            <p className="text-ink/50 text-sm max-w-xs">{t('news_check_back')}</p>
           </div>
         ) : (
           <>
@@ -125,7 +126,7 @@ export default function News() {
               <>
                 <div className="flex items-center gap-3 mb-5">
                   <div className="h-px flex-1 bg-ink/10" />
-                  <h2 className="font-display font-bold text-sm text-ink/50 uppercase tracking-wide">More News</h2>
+                  <h2 className="font-display font-bold text-sm text-ink/50 uppercase tracking-wide">{t('news_more')}</h2>
                   <div className="h-px flex-1 bg-ink/10" />
                 </div>
                 <motion.div
@@ -152,7 +153,7 @@ export default function News() {
                   className="px-6 py-3 rounded-full glass-card font-semibold text-sm disabled:opacity-60 flex items-center gap-2"
                 >
                   {loadingMore && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {loadingMore ? 'Loading...' : 'Load More'}
+                  {loadingMore ? t('generic_loading') : t('generic_load_more')}
                 </button>
               </div>
             )}

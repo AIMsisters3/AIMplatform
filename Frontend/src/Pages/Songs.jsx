@@ -11,7 +11,7 @@ import { useLanguage } from '../context/LanguageContext.jsx';
 
 export default function Songs() {
   const [searchParams] = useSearchParams();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
 
   const [search, setSearch] = useState('');
   const [activeItem, setActiveItem] = useState(null);
@@ -46,11 +46,11 @@ export default function Songs() {
               <Music2 className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
             </span>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-extrabold text-white leading-none tracking-tight break-words">
-              Songs
+              {t('nav_songs')}
             </h1>
           </div>
           <p className="font-body text-white/70 text-sm sm:text-base md:text-lg leading-relaxed max-w-xl mb-6">
-            Uplifting gospel music and worship songs to encourage your walk with God.
+            {t('songs_hero_text')}
           </p>
 
           <form onSubmit={(e) => e.preventDefault()} className="relative max-w-xl">
@@ -58,7 +58,7 @@ export default function Songs() {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search songs by title..."
+              placeholder={t('songs_search_placeholder')}
               className="w-full pl-11 pr-4 py-3 sm:py-3.5 rounded-full border-0 bg-white shadow-glass focus:outline-none focus:ring-2 focus:ring-secondary text-sm"
             />
           </form>
@@ -71,7 +71,7 @@ export default function Songs() {
         ) : items.length === 0 ? (
           <div className="glass-card p-10 text-center">
             <Music2 className="w-8 h-8 text-ink/25 mx-auto mb-3" />
-            <p className="text-ink/50">No songs published yet. Check back soon.</p>
+            <p className="text-ink/50">{t('songs_empty')}</p>
           </div>
         ) : (
           <>
@@ -88,7 +88,7 @@ export default function Songs() {
                   className="px-6 py-3 rounded-full glass-card font-semibold text-sm disabled:opacity-60 flex items-center gap-2"
                 >
                   {loadingMore && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {loadingMore ? 'Loading...' : 'Load More'}
+                  {loadingMore ? t('generic_loading') : t('generic_load_more')}
                 </button>
               </div>
             )}

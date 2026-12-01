@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { PlayCircle, FileText, Headphones, Eye, MessageCircle, Heart } from 'lucide-react';
 import { getItemKind, isLive, wasLive } from '../utils/mediaKind.js';
 import { formatRelativeDate, formatDuration, formatCount } from '../utils/formatters.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 const KIND_ICON = {
   video: PlayCircle,
@@ -9,9 +10,10 @@ const KIND_ICON = {
   audio: Headphones,
   article: FileText,
 };
-const KIND_LABEL = { video: 'Watch', pdf: 'Read', audio: 'Listen', article: 'Read' };
+const KIND_LABEL_KEY = { video: 'kind_watch', pdf: 'kind_read', audio: 'kind_listen', article: 'kind_read' };
 
 export default function ContentCard({ item, onClick }) {
+  const { t } = useLanguage();
   const kind = getItemKind(item);
   const KindIcon = KIND_ICON[kind];
   // A thumbnail URL that 404s or points at an unreachable host (a stale
@@ -61,12 +63,12 @@ export default function ContentCard({ item, onClick }) {
 
         {isLive(item) && (
           <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-red-500 text-white text-[10px] font-bold tracking-wide flex items-center gap-1 shadow-glass">
-            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" /> LIVE
+            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" /> {t('badge_live')}
           </span>
         )}
         {!isLive(item) && wasLive(item) && (
           <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-ink/70 text-white text-[10px] font-bold tracking-wide shadow-glass">
-            WAS LIVE
+            {t('badge_was_live')}
           </span>
         )}
 
@@ -74,7 +76,7 @@ export default function ContentCard({ item, onClick }) {
             the card). Labeled (Watch/Listen/Read), not icon-only. */}
         {KindIcon && (
           <span className="absolute top-3 right-3 flex items-center gap-1.5 pl-2.5 pr-3 py-1.5 rounded-full bg-brand-gradient shadow-glass text-white text-xs font-semibold">
-            <KindIcon className="w-3.5 h-3.5" /> {KIND_LABEL[kind] || 'View'}
+            <KindIcon className="w-3.5 h-3.5" /> {KIND_LABEL_KEY[kind] ? t(KIND_LABEL_KEY[kind]) : t('kind_view')}
           </span>
         )}
 

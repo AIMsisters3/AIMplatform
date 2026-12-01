@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { BookHeart, BookOpen, Puzzle, Music2, Star, Sparkles, Trophy } from 'lucide-react';
 import api from '../../api/axios.js';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 
 const float = (delay = 0, distance = 14, duration = 6) => ({
   animate: { y: [0, -distance, 0] },
@@ -35,24 +36,25 @@ function SkyDecor() {
 
 const AREAS = [
   {
-    to: '/kids/stories', label: 'Bible Stories', icon: BookHeart,
-    blurb: 'Watch fun cartoons about people in the Bible!',
+    to: '/kids/stories', labelKey: 'kids_hub_area_stories_label', icon: BookHeart,
+    blurbKey: 'kids_hub_area_stories_blurb',
     from: 'from-orange-400', to2: 'to-amber-500', ring: 'ring-orange-200',
   },
   {
-    to: '/kids/lessons', label: 'Bible Lessons', icon: BookOpen,
-    blurb: 'Learn amazing things about God and His Word!',
+    to: '/kids/lessons', labelKey: 'kids_lessons_title', icon: BookOpen,
+    blurbKey: 'kids_hub_area_lessons_blurb',
     from: 'from-sky-400', to2: 'to-blue-500', ring: 'ring-sky-200',
   },
   {
-    to: '/kids/activities', label: 'Bible Activities', icon: Puzzle,
-    blurb: 'Play games and quizzes to test what you know!',
+    to: '/kids/activities', labelKey: 'kids_activities_title', icon: Puzzle,
+    blurbKey: 'kids_hub_area_activities_blurb',
     from: 'from-emerald-400', to2: 'to-teal-500', ring: 'ring-emerald-200',
   },
 ];
 
 export default function KidsHub() {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [progress, setProgress] = useState(null);
 
   useEffect(() => {
@@ -90,19 +92,19 @@ export default function KidsHub() {
             initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
             className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/80 backdrop-blur text-amber-600 font-bold text-sm shadow-md mb-5"
           >
-            <Sparkles className="w-4 h-4" /> Little Lights
+            <Sparkles className="w-4 h-4" /> {t('nav_children')}
           </motion.span>
           <motion.h1
             initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
             className="font-display font-extrabold text-ink leading-tight text-4xl sm:text-5xl md:text-6xl mb-4 [text-shadow:0_2px_0_rgba(255,255,255,0.6)]"
           >
-            Hi there, friend! 👋
+            {t('kids_hub_greeting')}
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
             className="text-ink/70 text-lg sm:text-xl font-medium max-w-xl mx-auto"
           >
-            Come learn about God and the Bible with stories, lessons, and games made just for you!
+            {t('kids_hub_subtitle')}
           </motion.p>
         </div>
       </section>
@@ -124,8 +126,8 @@ export default function KidsHub() {
                 <span className="w-20 h-20 rounded-full bg-white/25 flex items-center justify-center mx-auto mb-4">
                   <area.icon className="w-10 h-10 text-white" />
                 </span>
-                <h3 className="font-display font-extrabold text-2xl text-white mb-2">{area.label}</h3>
-                <p className="text-white/90 text-sm font-medium">{area.blurb}</p>
+                <h3 className="font-display font-extrabold text-2xl text-white mb-2">{t(area.labelKey)}</h3>
+                <p className="text-white/90 text-sm font-medium">{t(area.blurbKey)}</p>
               </Link>
             </motion.div>
           ))}
@@ -143,12 +145,12 @@ export default function KidsHub() {
                   <Trophy className="w-6 h-6 text-white" />
                 </span>
                 <div>
-                  <p className="font-display font-bold text-lg text-ink">Great job so far!</p>
-                  <p className="text-ink/50 text-sm">{progress.lessons_completed} lessons · {progress.activities_completed} activities done</p>
+                  <p className="font-display font-bold text-lg text-ink">{t('kids_hub_progress_title')}</p>
+                  <p className="text-ink/50 text-sm">{t('kids_hub_progress_summary').replace('{lessons}', progress.lessons_completed).replace('{activities}', progress.activities_completed)}</p>
                 </div>
               </div>
               <Link to="/kids/progress" className="px-5 py-2.5 rounded-full bg-ink/5 text-ink font-bold text-sm hover:bg-ink/10 transition">
-                See My Progress
+                {t('kids_hub_see_progress')}
               </Link>
             </div>
           </motion.div>
@@ -161,16 +163,16 @@ export default function KidsHub() {
             <Music2 className="w-6 h-6 text-white" />
           </span>
           <div>
-            <p className="font-display font-bold text-ink">Kids Songs</p>
-            <p className="text-ink/50 text-sm">Sing along to songs about Jesus!</p>
+            <p className="font-display font-bold text-ink">{t('kids_songs_title')}</p>
+            <p className="text-ink/50 text-sm">{t('kids_hub_songs_blurb')}</p>
           </div>
         </Link>
 
         {!user && (
           <div className="rounded-[2rem] bg-gradient-to-br from-violet-500 to-fuchsia-500 p-7 text-center text-white">
-            <p className="font-display font-bold text-xl mb-1">Grown-ups!</p>
-            <p className="text-white/90 text-sm mb-4 max-w-sm mx-auto">Sign in so your child's progress and best scores are saved every time they visit.</p>
-            <Link to="/login" className="inline-block px-6 py-2.5 rounded-full bg-white text-violet-600 font-bold text-sm shadow-md">Sign In</Link>
+            <p className="font-display font-bold text-xl mb-1">{t('kids_hub_grownups_title')}</p>
+            <p className="text-white/90 text-sm mb-4 max-w-sm mx-auto">{t('kids_hub_grownups_text')}</p>
+            <Link to="/login" className="inline-block px-6 py-2.5 rounded-full bg-white text-violet-600 font-bold text-sm shadow-md">{t('kids_hub_sign_in')}</Link>
           </div>
         )}
       </div>

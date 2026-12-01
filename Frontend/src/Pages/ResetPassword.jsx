@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Lock, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
 import api from '../api/axios.js';
 import heroBg from '../assets/bg.png';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -18,6 +19,7 @@ const fadeUp = {
  * of submitting the new password.
  */
 export default function ResetPassword() {
+  const { t } = useLanguage();
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token') || '';
 
@@ -33,11 +35,11 @@ export default function ResetPassword() {
     setError('');
 
     if (!token) {
-      setError('This reset link is missing its token. Please use the link from your email.');
+      setError(t('rp_missing_token'));
       return;
     }
     if (password !== confirmPassword) {
-      setError('Passwords do not match.');
+      setError(t('rp_password_mismatch'));
       return;
     }
 
@@ -46,7 +48,7 @@ export default function ResetPassword() {
       await api.post('/auth/reset-password', { token, password });
       setDone(true);
     } catch (err) {
-      setError(err.response?.data?.message || 'Something went wrong. Please try again.');
+      setError(err.response?.data?.message || t('generic_error_retry'));
     } finally {
       setLoading(false);
     }
@@ -68,19 +70,19 @@ export default function ResetPassword() {
           {done ? (
             <div className="text-center space-y-5">
               <CheckCircle2 className="w-10 h-10 text-accent mx-auto" />
-              <h1 className="text-2xl font-display font-bold text-white">Password reset</h1>
-              <p className="text-white/70 text-sm">Your password has been changed. You can now sign in with it.</p>
+              <h1 className="text-2xl font-display font-bold text-white">{t('rp_done_title')}</h1>
+              <p className="text-white/70 text-sm">{t('rp_done_text')}</p>
               <Link
                 to="/login"
                 className="inline-block w-full py-3 rounded-full bg-brand-gradient text-white font-semibold shadow-glass hover:opacity-90 transition"
               >
-                Go to Sign In
+                {t('rp_go_signin')}
               </Link>
             </div>
           ) : (
             <>
-              <h1 className="text-2xl sm:text-3xl font-display font-bold text-white text-center mb-1">Choose a New Password</h1>
-              <p className="text-white/60 text-sm text-center mb-7">Enter and confirm your new password below.</p>
+              <h1 className="text-2xl sm:text-3xl font-display font-bold text-white text-center mb-1">{t('rp_title')}</h1>
+              <p className="text-white/60 text-sm text-center mb-7">{t('rp_subtitle')}</p>
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="relative">
@@ -88,7 +90,7 @@ export default function ResetPassword() {
                   <input
                     required
                     type={showPassword ? 'text' : 'password'}
-                    placeholder="New password"
+                    placeholder={t('rp_placeholder_new')}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full pl-11 pr-11 py-3 rounded-full bg-white/10 border border-white/20 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-accent transition"
@@ -97,7 +99,7 @@ export default function ResetPassword() {
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     className="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 hover:text-white transition"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={showPassword ? t('rp_hide_password') : t('rp_show_password')}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -107,7 +109,7 @@ export default function ResetPassword() {
                   <input
                     required
                     type={showPassword ? 'text' : 'password'}
-                    placeholder="Confirm new password"
+                    placeholder={t('rp_placeholder_confirm')}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     className="w-full pl-11 pr-4 py-3 rounded-full bg-white/10 border border-white/20 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-accent transition"
@@ -120,12 +122,12 @@ export default function ResetPassword() {
                   disabled={loading}
                   className="w-full py-3 rounded-full bg-brand-gradient text-white font-semibold shadow-glass hover:opacity-90 transition disabled:opacity-60"
                 >
-                  {loading ? 'Please wait...' : 'Reset Password'}
+                  {loading ? t('rp_please_wait') : t('rp_submit')}
                 </button>
               </form>
 
               <p className="text-center text-sm text-white/60 mt-6">
-                <Link to="/login" className="text-accent font-semibold hover:text-white transition">Back to Sign In</Link>
+                <Link to="/login" className="text-accent font-semibold hover:text-white transition">{t('rp_back_to_signin')}</Link>
               </p>
             </>
           )}

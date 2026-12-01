@@ -13,10 +13,10 @@ import { useLanguage } from '../context/LanguageContext.jsx';
 // per explicit spec, these are the only three content types this page
 // ever shows or lets an admin publish here.
 const TYPE_FILTERS = [
-  { value: '', label: 'All', icon: LayoutGrid },
-  { value: 'devotional', label: 'Article', icon: FileText },
-  { value: 'video', label: 'Video', icon: PlayCircle },
-  { value: 'image', label: 'Poster', icon: ImageIcon },
+  { value: '', labelKey: 'shop_all', icon: LayoutGrid },
+  { value: 'devotional', labelKey: 'devotions_type_article', icon: FileText },
+  { value: 'video', labelKey: 'content_type_video', icon: PlayCircle },
+  { value: 'image', labelKey: 'content_type_poster', icon: ImageIcon },
 ];
 
 export default function Devotions() {
@@ -26,7 +26,7 @@ export default function Devotions() {
   const [search, setSearch] = useState('');
   const [categories, setCategories] = useState([]);
   const reduceMotion = useReducedMotion();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
 
   useEffect(() => {
     api.get('/categories', { params: { type: 'content' } })
@@ -68,33 +68,33 @@ export default function Devotions() {
               <Sunrise className="w-6 h-6 text-white" />
             </span>
             <h1 className="text-3xl sm:text-4xl font-display font-extrabold text-white leading-none tracking-tight break-words">
-              Devotions
+              {t('nav_devotions')}
             </h1>
           </motion.div>
           <motion.p
             initial="hidden" animate="visible" variants={fadeUp} transition={{ delay: 0.08 }}
             className="font-body text-white/75 text-sm sm:text-base max-w-lg"
           >
-            Posters, videos, and short readings to nourish your walk with God - a quiet moment, wherever you are today.
+            {t('devotions_hero_text')}
           </motion.p>
         </div>
 
         <div className="absolute z-20 bottom-5 right-5 sm:bottom-6 sm:right-8">
-          <ExpandingSearchButton value={search} onChange={setSearch} placeholder="Search devotions..." />
+          <ExpandingSearchButton value={search} onChange={setSearch} placeholder={t('devotions_search_placeholder')} />
         </div>
       </section>
 
       <div className="px-4 sm:px-6 lg:px-8 py-10">
         <div className="flex flex-wrap items-center gap-2 mb-8">
-          {TYPE_FILTERS.map((t) => (
+          {TYPE_FILTERS.map((filter) => (
             <button
-              key={t.value}
-              onClick={() => setMediaType(t.value)}
+              key={filter.value}
+              onClick={() => setMediaType(filter.value)}
               className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-all ${
-                mediaType === t.value ? 'bg-brand-gradient text-white shadow-glass' : 'bg-white text-ink/60 border border-ink/10 hover:border-secondary/40'
+                mediaType === filter.value ? 'bg-brand-gradient text-white shadow-glass' : 'bg-white text-ink/60 border border-ink/10 hover:border-secondary/40'
               }`}
             >
-              <t.icon className="w-3.5 h-3.5" /> {t.label}
+              <filter.icon className="w-3.5 h-3.5" /> {t(filter.labelKey)}
             </button>
           ))}
           {relevantCategories.length > 0 && <span className="w-px h-6 bg-ink/10 mx-1" />}
@@ -118,8 +118,8 @@ export default function Devotions() {
             <div className="w-16 h-16 rounded-full bg-brand-gradient-soft flex items-center justify-center mb-4">
               {isFiltering ? <Inbox className="w-7 h-7 text-secondary" /> : <Sunrise className="w-7 h-7 text-secondary" />}
             </div>
-            <h3 className="font-display font-semibold text-lg text-ink mb-1">{isFiltering ? 'No devotions match your filters' : 'No devotions yet'}</h3>
-            <p className="text-ink/50 text-sm max-w-xs">{isFiltering ? 'Try a different type, category, or search.' : "Check back soon for today's reflection."}</p>
+            <h3 className="font-display font-semibold text-lg text-ink mb-1">{isFiltering ? t('devotions_no_match') : t('devotions_none_yet')}</h3>
+            <p className="text-ink/50 text-sm max-w-xs">{isFiltering ? t('content_try_different') : t('devotions_check_back')}</p>
           </motion.div>
         ) : (
           <>
@@ -127,7 +127,7 @@ export default function Devotions() {
               <motion.div initial="hidden" animate="visible" variants={fadeUp} className="mb-10">
                 <div className="flex items-center gap-2 mb-4">
                   <Sparkles className="w-4 h-4 text-secondary" />
-                  <h2 className="font-display font-bold text-lg text-ink">Today's Devotion</h2>
+                  <h2 className="font-display font-bold text-lg text-ink">{t('devotions_today')}</h2>
                 </div>
                 <motion.div whileHover={reduceMotion ? undefined : { y: -4 }} className="max-w-2xl">
                   <ContentCard item={today} onClick={() => setActiveItem(today)} />
@@ -137,7 +137,7 @@ export default function Devotions() {
 
             {rest.length > 0 && (
               <>
-                {!isFiltering && <h2 className="font-display font-bold text-lg text-ink mb-4">More Devotions</h2>}
+                {!isFiltering && <h2 className="font-display font-bold text-lg text-ink mb-4">{t('devotions_more')}</h2>}
                 <motion.div
                   className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6"
                   initial="hidden" animate="visible" variants={staggerContainer}
@@ -159,7 +159,7 @@ export default function Devotions() {
                   className="px-6 py-3 rounded-full glass-card font-semibold text-sm disabled:opacity-60 flex items-center gap-2"
                 >
                   {loadingMore && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {loadingMore ? 'Loading...' : 'Load More'}
+                  {loadingMore ? t('generic_loading') : t('generic_load_more')}
                 </button>
               </div>
             )}

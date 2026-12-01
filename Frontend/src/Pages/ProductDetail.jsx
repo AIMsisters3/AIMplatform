@@ -9,20 +9,21 @@ import { useCart } from '../context/CartContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import ProductCard from '../Components/ProductCard.jsx';
 import FloatingCartButton from '../Components/FloatingCartButton.jsx';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
-const ATTRIBUTE_LABELS = {
-  size: 'Size', color: 'Color', fit: 'Fit', material: 'Material',
-  author: 'Author', isbn: 'ISBN', format: 'Format', pages: 'Pages',
-  ingredients: 'Ingredients', allergens: 'Allergens', weight_volume: 'Weight / Volume',
-  best_before: 'Best Before', storage_instructions: 'Storage', batch_number: 'Batch Number',
-  usage_instructions: 'How to Use', warnings: 'Warnings', expiry_date: 'Expiry Date',
-  dimensions: 'Dimensions',
+const ATTRIBUTE_LABEL_KEY = {
+  size: 'attr_size', color: 'attr_color', fit: 'attr_fit', material: 'attr_material',
+  author: 'attr_author', isbn: 'attr_isbn', format: 'attr_format', pages: 'attr_pages',
+  ingredients: 'attr_ingredients', allergens: 'attr_allergens', weight_volume: 'attr_weight_volume',
+  best_before: 'attr_best_before', storage_instructions: 'attr_storage', batch_number: 'attr_batch_number',
+  usage_instructions: 'attr_usage_instructions', warnings: 'attr_warnings', expiry_date: 'attr_expiry_date',
+  dimensions: 'attr_dimensions',
 };
 
-const AVAILABILITY_META = {
-  in_stock: { label: 'In Stock', className: 'text-emerald-600 bg-emerald-50' },
-  on_order: { label: 'Available On Order', className: 'text-sky-600 bg-sky-50' },
-  out_of_stock: { label: 'Out of Stock', className: 'text-red-600 bg-red-50' },
+const AVAILABILITY_META_KEY = {
+  in_stock: { labelKey: 'pd_in_stock', className: 'text-emerald-600 bg-emerald-50' },
+  on_order: { labelKey: 'pd_available_on_order', className: 'text-sky-600 bg-sky-50' },
+  out_of_stock: { labelKey: 'pd_out_of_stock', className: 'text-red-600 bg-red-50' },
 };
 
 function Stars({ value, size = 'w-4 h-4' }) {
@@ -36,6 +37,7 @@ function Stars({ value, size = 'w-4 h-4' }) {
 }
 
 function ReviewForm({ productId, onSubmitted }) {
+  const { t } = useLanguage();
   const [rating, setRating] = useState(5);
   const [text, setText] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -49,7 +51,7 @@ function ReviewForm({ productId, onSubmitted }) {
       await api.post(`/products/${productId}/reviews`, { rating, review: text.trim() || undefined });
       onSubmitted();
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not submit your review.');
+      setError(err.response?.data?.message || t('pd_review_submit_error'));
     } finally {
       setSubmitting(false);
     }
@@ -57,7 +59,7 @@ function ReviewForm({ productId, onSubmitted }) {
 
   return (
     <form onSubmit={handleSubmit} className="glass-card p-5 space-y-3">
-      <p className="text-sm font-semibold">Rate this product</p>
+      <p className="text-sm font-semibold">{t('pd_rate_product')}</p>
       <div className="flex items-center gap-1">
         {[1, 2, 3, 4, 5].map((n) => (
           <button key={n} type="button" onClick={() => setRating(n)} aria-label={`${n} stars`}>
@@ -68,7 +70,7 @@ function ReviewForm({ productId, onSubmitted }) {
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Share your experience with this product (optional)"
+        placeholder={t('pd_review_placeholder')}
         rows={3}
         maxLength={2000}
         className="w-full px-3 py-2 rounded-xl2 border border-ink/10 text-sm resize-none"
@@ -79,7 +81,7 @@ function ReviewForm({ productId, onSubmitted }) {
         disabled={submitting}
         className="px-4 py-2 rounded-xl2 bg-brand-gradient text-white text-xs font-semibold shadow-glass disabled:opacity-60 flex items-center gap-1.5"
       >
-        {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Submit Review
+        {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />} {t('pd_submit_review')}
       </button>
     </form>
   );
@@ -92,6 +94,7 @@ function ReviewForm({ productId, onSubmitted }) {
  * date or reserves anything (see Backend/models/StockRequest.php).
  */
 function StockRequestForm({ product, variantId, requestedAttributes, user }) {
+  const { t } = useLanguage();
   const [name, setName] = useState(user?.name || '');
   const [phone, setPhone] = useState('');
   const [quantity, setQuantity] = useState(1);
@@ -103,7 +106,7 @@ function StockRequestForm({ product, variantId, requestedAttributes, user }) {
     e.preventDefault();
     setError('');
     if (!name.trim() || !phone.trim()) {
-      setError('Please provide your name and phone number.');
+      setError(t('pd_stockreq_missing_fields'));
       return;
     }
     setSubmitting(true);
@@ -118,7 +121,7 @@ function StockRequestForm({ product, variantId, requestedAttributes, user }) {
       });
       setDone(true);
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not submit your request.');
+      setError(err.response?.data?.message || t('pd_stockreq_submit_error'));
     } finally {
       setSubmitting(false);
     }
@@ -127,7 +130,7 @@ function StockRequestForm({ product, variantId, requestedAttributes, user }) {
   if (done) {
     return (
       <p className="flex items-center gap-2 text-sm font-semibold text-emerald-600 bg-emerald-50 rounded-xl2 px-4 py-3">
-        <Check className="w-4 h-4 shrink-0" /> Got it — we'll let you know as soon as it's back in stock.
+        <Check className="w-4 h-4 shrink-0" /> {t('pd_stockreq_done')}
       </p>
     );
   }
@@ -137,28 +140,29 @@ function StockRequestForm({ product, variantId, requestedAttributes, user }) {
       <p className="flex items-center gap-1.5 text-sm font-semibold text-amber-700">
         <BellRing className="w-4 h-4 shrink-0" />
         {requestedAttributes && Object.keys(requestedAttributes).length > 0
-          ? `This ${Object.values(requestedAttributes).join(' / ')} is currently out of stock.`
-          : 'This item is currently out of stock.'}
-        {' '}Want us to let you know when it's available?
+          ? t('pd_stockreq_variant_oos').replace('{attrs}', Object.values(requestedAttributes).join(' / '))
+          : t('pd_stockreq_item_oos')}
+        {' '}{t('pd_stockreq_question')}
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name"
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('pd_your_name')}
           className="px-3 py-2 rounded-xl2 border border-ink/10 text-sm focus:outline-none focus:ring-2 focus:ring-secondary" />
-        <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone number" type="tel"
+        <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t('pd_phone_number')} type="tel"
           className="px-3 py-2 rounded-xl2 border border-ink/10 text-sm focus:outline-none focus:ring-2 focus:ring-secondary" />
         <input type="number" min="1" value={quantity} onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
-          placeholder="Quantity" className="px-3 py-2 rounded-xl2 border border-ink/10 text-sm focus:outline-none focus:ring-2 focus:ring-secondary" />
+          placeholder={t('pd_quantity')} className="px-3 py-2 rounded-xl2 border border-ink/10 text-sm focus:outline-none focus:ring-2 focus:ring-secondary" />
       </div>
       {error && <p className="text-xs text-red-500">{error}</p>}
       <button type="submit" disabled={submitting}
         className="px-4 py-2 rounded-xl2 bg-amber-600 text-white text-xs font-semibold shadow-glass disabled:opacity-60 flex items-center gap-1.5">
-        {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Notify Me When Available
+        {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />} {t('pd_notify_me')}
       </button>
     </form>
   );
 }
 
 function ProductReviews({ productId, user }) {
+  const { t } = useLanguage();
   const [items, setItems] = useState([]);
   const [summary, setSummary] = useState({ count: 0, average: 0 });
   const [eligibility, setEligibility] = useState(null);
@@ -187,11 +191,11 @@ function ProductReviews({ productId, user }) {
   return (
     <div className="mt-16">
       <div className="flex items-center gap-3 mb-6">
-        <h2 className="text-lg font-display font-bold text-ink">Reviews</h2>
+        <h2 className="text-lg font-display font-bold text-ink">{t('pd_reviews')}</h2>
         {summary.count > 0 && (
           <>
             <Stars value={summary.average} />
-            <span className="text-sm text-ink/50">{summary.average.toFixed(1)} · {summary.count} review{summary.count === 1 ? '' : 's'}</span>
+            <span className="text-sm text-ink/50">{summary.average.toFixed(1)} · {t(summary.count === 1 ? 'pd_review_count_one' : 'pd_review_count_many').replace('{n}', summary.count)}</span>
           </>
         )}
       </div>
@@ -202,14 +206,14 @@ function ProductReviews({ productId, user }) {
         </div>
       )}
       {justSubmitted && (
-        <p className="mb-6 text-sm text-emerald-600">Thanks! Your review has been submitted and will appear once approved.</p>
+        <p className="mb-6 text-sm text-emerald-600">{t('pd_review_thanks')}</p>
       )}
       {user && eligibility && !eligibility.eligible && eligibility.reason === 'no_verified_purchase' && (
-        <p className="mb-6 text-xs text-ink/40">Only customers who have completed a paid purchase of this product can leave a review.</p>
+        <p className="mb-6 text-xs text-ink/40">{t('pd_review_verified_only')}</p>
       )}
 
       {items.length === 0 ? (
-        <p className="text-sm text-ink/40">No reviews yet.</p>
+        <p className="text-sm text-ink/40">{t('pd_no_reviews')}</p>
       ) : (
         <div className="space-y-4">
           {items.map((r) => (
@@ -222,7 +226,7 @@ function ProductReviews({ productId, user }) {
               {r.review && <p className="text-sm text-ink/70">{r.review}</p>}
               {r.admin_response && (
                 <div className="mt-3 pl-4 border-l-2 border-secondary/30">
-                  <p className="text-xs font-semibold text-secondary mb-1">Response from AIMsisters</p>
+                  <p className="text-xs font-semibold text-secondary mb-1">{t('pd_response_from')}</p>
                   <p className="text-sm text-ink/60">{r.admin_response}</p>
                 </div>
               )}
@@ -235,6 +239,7 @@ function ProductReviews({ productId, user }) {
 }
 
 export default function ProductDetail() {
+  const { t } = useLanguage();
   const { slug } = useParams();
   const navigate = useNavigate();
   const { addItem } = useCart();
@@ -361,15 +366,15 @@ export default function ProductDetail() {
   function handleAddToCart() {
     setAddError('');
     if (hasVariants && !allAxesSelected) {
-      setAddError(`Please select ${variantAxes.map((a) => ATTRIBUTE_LABELS[a.key] || a.key).join(' and ')}.`);
+      setAddError(t('pd_select_options').replace('{options}', variantAxes.map((a) => t(ATTRIBUTE_LABEL_KEY[a.key]) || a.key).join(` ${t('about_and')} `)));
       return;
     }
     if (variantUnavailable) {
-      setAddError("That combination isn't available — see the option below to be notified when it is.");
+      setAddError(t('pd_combo_unavailable'));
       return;
     }
     if (availableToOrder === false) {
-      setAddError('This item is currently out of stock — see the option below to be notified when it is back.');
+      setAddError(t('pd_item_oos_notify'));
       return;
     }
     addItem(product, quantity, matchedVariant);
@@ -407,13 +412,13 @@ export default function ProductDetail() {
     return (
       <div className="max-w-2xl mx-auto px-6 py-24 text-center">
         <Package className="w-10 h-10 mx-auto text-ink/25 mb-4" />
-        <h1 className="text-xl font-display font-bold mb-2">Product not found</h1>
-        <Link to="/shop" className="text-secondary font-semibold">← Back to Shop</Link>
+        <h1 className="text-xl font-display font-bold mb-2">{t('pd_not_found')}</h1>
+        <Link to="/shop" className="text-secondary font-semibold">← {t('pd_back_to_shop')}</Link>
       </div>
     );
   }
 
-  const availMeta = AVAILABILITY_META[availability] || AVAILABILITY_META.out_of_stock;
+  const availMeta = AVAILABILITY_META_KEY[availability] || AVAILABILITY_META_KEY.out_of_stock;
 
   return (
     <div className="relative overflow-hidden">
@@ -422,7 +427,7 @@ export default function ProductDetail() {
       <div className="absolute bottom-10 right-1/3 w-56 h-56 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
       <div className="max-w-6xl mx-auto px-6 py-10 relative">
       <div className="flex items-center gap-1.5 text-xs text-ink/40 mb-6">
-        <Link to="/shop" className="hover:text-secondary">Shop</Link>
+        <Link to="/shop" className="hover:text-secondary">{t('nav_shop')}</Link>
         {product.category_name && (
           <>
             <ChevronRight className="w-3 h-3" />
@@ -466,14 +471,14 @@ export default function ProductDetail() {
           <div className="flex items-center gap-3 mb-4">
             <span className="text-2xl font-bold text-ink">N$ {price.toFixed(2)}</span>
             {compareAtPrice && <span className="text-base text-ink/40 line-through">N$ {compareAtPrice.toFixed(2)}</span>}
-            <span className={`px-3 py-1 rounded-full text-xs font-semibold ${availMeta.className}`}>{availMeta.label}</span>
+            <span className={`px-3 py-1 rounded-full text-xs font-semibold ${availMeta.className}`}>{t(availMeta.labelKey)}</span>
           </div>
 
           {product.description && <p className="text-ink/70 mb-6 leading-relaxed">{product.description}</p>}
 
           {variantAxes.map((axis) => (
             <div key={axis.key} className="mb-5">
-              <p className="text-xs font-semibold text-ink/50 mb-2">{ATTRIBUTE_LABELS[axis.key] || axis.key}</p>
+              <p className="text-xs font-semibold text-ink/50 mb-2">{t(ATTRIBUTE_LABEL_KEY[axis.key]) || axis.key}</p>
               <div className="flex flex-wrap gap-2">
                 {axis.values.map((value) => {
                   const active = selectedAttrs[axis.key] === value;
@@ -496,17 +501,17 @@ export default function ProductDetail() {
           <div className="space-y-3 mb-5">
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-center rounded-full border border-ink/10 overflow-hidden shrink-0">
-                <button onClick={() => changeQuantity(-1)} className="w-10 h-10 flex items-center justify-center hover:bg-surface" aria-label="Decrease quantity">
+                <button onClick={() => changeQuantity(-1)} className="w-10 h-10 flex items-center justify-center hover:bg-surface" aria-label={t('pd_decrease_qty')}>
                   <Minus className="w-4 h-4" />
                 </button>
                 <span className="w-10 text-center font-semibold">{quantity}</span>
-                <button onClick={() => changeQuantity(1)} className="w-10 h-10 flex items-center justify-center hover:bg-surface" aria-label="Increase quantity">
+                <button onClick={() => changeQuantity(1)} className="w-10 h-10 flex items-center justify-center hover:bg-surface" aria-label={t('pd_increase_qty')}>
                   <Plus className="w-4 h-4" />
                 </button>
               </div>
               {maxQuantity != null && maxQuantity > 0 && maxQuantity <= 10 && (
                 <span className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 text-xs font-bold">
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" /> Only {maxQuantity} left
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" /> {t('pd_only_x_left').replace('{n}', maxQuantity)}
                 </span>
               )}
             </div>
@@ -519,14 +524,14 @@ export default function ProductDetail() {
                   added ? 'bg-emerald-500 text-white' : 'bg-brand-gradient text-white hover:opacity-90'
                 }`}
               >
-                {added ? <><Check className="w-4 h-4" /> Added to Cart</> : (availableToOrder === false || variantUnavailable) ? 'Out of Stock' : 'Add to Cart'}
+                {added ? <><Check className="w-4 h-4" /> {t('pd_added_to_cart')}</> : (availableToOrder === false || variantUnavailable) ? t('pd_out_of_stock') : t('product_add_to_cart')}
               </button>
 
               {user && (
                 <button
                   onClick={handleWishlist}
                   disabled={wishlistBusy}
-                  aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+                  aria-label={wishlisted ? t('product_remove_wishlist') : t('product_add_wishlist')}
                   className="w-12 h-12 rounded-full glass-card flex items-center justify-center shrink-0 hover:bg-white transition"
                 >
                   <Heart className={`w-5 h-5 transition-colors ${wishlisted ? 'fill-accent text-accent' : 'text-ink/50'}`} />
@@ -554,7 +559,7 @@ export default function ProductDetail() {
             <div className="glass-card p-4 mb-5 flex items-start gap-3">
               <ShieldCheck className="w-4 h-4 text-secondary shrink-0 mt-0.5" />
               <p className="text-sm text-ink/70">
-                This item is sourced from our supplier after you order. A deposit secures your order — full details and the deposit amount are shown at checkout.
+                {t('pd_on_order_note')}
               </p>
             </div>
           )}
@@ -563,12 +568,12 @@ export default function ProductDetail() {
             <div className="glass-card p-4 mb-5 space-y-2">
               {cheapestDelivery !== null && (
                 <p className="flex items-center gap-2 text-sm text-ink/70">
-                  <Truck className="w-4 h-4 text-secondary shrink-0" /> Delivery from N$ {cheapestDelivery.toFixed(2)} depending on your area — we'll ask where once your order is ready.
+                  <Truck className="w-4 h-4 text-secondary shrink-0" /> {t('pd_delivery_from').replace('{price}', cheapestDelivery.toFixed(2))}
                 </p>
               )}
               {pickupOnly.length > 0 && (
                 <p className="flex items-center gap-2 text-sm text-ink/70">
-                  <MapPin className="w-4 h-4 text-secondary shrink-0" /> Pickup available at {pickupOnly.length} location{pickupOnly.length > 1 ? 's' : ''}.
+                  <MapPin className="w-4 h-4 text-secondary shrink-0" /> {t(pickupOnly.length > 1 ? 'pd_pickup_available_many' : 'pd_pickup_available_one').replace('{n}', pickupOnly.length)}
                 </p>
               )}
             </div>
@@ -576,11 +581,11 @@ export default function ProductDetail() {
 
           {product.attributes && Object.keys(product.attributes).length > 0 && (
             <div className="glass-card p-5 mb-5">
-              <h3 className="text-sm font-semibold text-ink mb-3">Product Details</h3>
+              <h3 className="text-sm font-semibold text-ink mb-3">{t('pd_product_details')}</h3>
               <dl className="space-y-2">
                 {Object.entries(product.attributes).map(([key, value]) => value && (
                   <div key={key} className="flex gap-3 text-sm">
-                    <dt className="text-ink/45 w-36 shrink-0">{ATTRIBUTE_LABELS[key] || key}</dt>
+                    <dt className="text-ink/45 w-36 shrink-0">{t(ATTRIBUTE_LABEL_KEY[key]) || key}</dt>
                     <dd className="text-ink/75">{value}</dd>
                   </div>
                 ))}
@@ -590,7 +595,7 @@ export default function ProductDetail() {
 
           {(product.sku || product.barcode) && (
             <p className="text-xs text-ink/35">
-              {product.sku && <>SKU: {product.sku}</>} {product.sku && product.barcode && ' · '} {product.barcode && <>Barcode/ISBN: {product.barcode}</>}
+              {product.sku && <>{t('pd_sku')}: {product.sku}</>} {product.sku && product.barcode && ' · '} {product.barcode && <>{t('pd_barcode_isbn')}: {product.barcode}</>}
             </p>
           )}
         </div>
@@ -600,14 +605,14 @@ export default function ProductDetail() {
 
       {related.length > 0 ? (
         <div className="mt-16">
-          <h2 className="text-lg font-display font-bold text-ink mb-5">You May Also Like</h2>
+          <h2 className="text-lg font-display font-bold text-ink mb-5">{t('pd_you_may_also_like')}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
             {related.map((p) => <ProductCard key={p.id} product={p} />)}
           </div>
         </div>
       ) : fallbackRelated.length > 0 && (
         <div className="mt-16">
-          <h2 className="text-lg font-display font-bold text-ink mb-5">More From The Shop</h2>
+          <h2 className="text-lg font-display font-bold text-ink mb-5">{t('pd_more_from_shop')}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
             {fallbackRelated.map((p) => <ProductCard key={p.id} product={p} />)}
           </div>

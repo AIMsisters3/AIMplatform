@@ -6,6 +6,7 @@ import api from '../api/axios.js';
 import ContentCard from '../Components/ContentCard.jsx';
 import ContentViewerModal from '../Components/ContentViewerModal.jsx';
 import { usePaginatedList } from '../hooks/usePaginatedList.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
@@ -25,6 +26,7 @@ const staggerContainer = {
  * Content.jsx's section-locked filters/type-chips.
  */
 export default function CategoryPage() {
+  const { t } = useLanguage();
   const { id } = useParams();
   const [category, setCategory] = useState(null);
   const [activeItem, setActiveItem] = useState(null);
@@ -45,13 +47,13 @@ export default function CategoryPage() {
       <section className="relative overflow-hidden bg-gradient-to-br from-secondary via-[#6B3FE0] to-primary py-14">
         <div className="relative z-10 max-w-7xl mx-auto px-6">
           <Link to="/" className="inline-flex items-center gap-1.5 text-white/70 hover:text-white text-sm mb-4 transition">
-            <ArrowLeft className="w-4 h-4" /> Back to Home
+            <ArrowLeft className="w-4 h-4" /> {t('generic_back_to_home')}
           </Link>
           <motion.h1
             initial="hidden" animate="visible" variants={fadeUp}
             className="text-3xl sm:text-4xl md:text-5xl font-display font-extrabold text-white break-words"
           >
-            {category?.name || 'Category'}
+            {category?.name || t('category_fallback_name')}
           </motion.h1>
           {category?.description && (
             <p className="text-white/70 mt-2 max-w-xl">{category.description}</p>
@@ -71,8 +73,8 @@ export default function CategoryPage() {
             <div className="w-16 h-16 rounded-full bg-brand-gradient-soft flex items-center justify-center mb-4">
               <Inbox className="w-7 h-7 text-secondary" />
             </div>
-            <h3 className="font-display font-semibold text-lg text-ink mb-1">Nothing here yet</h3>
-            <p className="text-ink/50 text-sm max-w-xs">No content has been assigned to this category yet — check back soon.</p>
+            <h3 className="font-display font-semibold text-lg text-ink mb-1">{t('category_empty_title')}</h3>
+            <p className="text-ink/50 text-sm max-w-xs">{t('category_empty_text')}</p>
           </motion.div>
         ) : (
           <>
@@ -93,7 +95,7 @@ export default function CategoryPage() {
                   disabled={loadingMore}
                   className="px-6 py-3 rounded-full glass-card font-semibold text-sm disabled:opacity-60"
                 >
-                  {loadingMore ? 'Loading...' : 'Load More'}
+                  {loadingMore ? t('generic_loading') : t('generic_load_more')}
                 </button>
               </div>
             )}

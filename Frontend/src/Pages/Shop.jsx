@@ -5,12 +5,13 @@ import api from '../api/axios.js';
 import ProductCard from '../Components/ProductCard.jsx';
 import FloatingCartButton from '../Components/FloatingCartButton.jsx';
 import { usePaginatedList } from '../hooks/usePaginatedList.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 const SORT_OPTIONS = [
-  { value: '', label: 'Newest' },
-  { value: 'price_asc', label: 'Price: Low to High' },
-  { value: 'price_desc', label: 'Price: High to Low' },
-  { value: 'name', label: 'Name A–Z' },
+  { value: '', labelKey: 'shop_sort_newest' },
+  { value: 'price_asc', labelKey: 'shop_sort_price_asc' },
+  { value: 'price_desc', labelKey: 'shop_sort_price_desc' },
+  { value: 'name', labelKey: 'shop_sort_name' },
 ];
 
 const fadeUp = {
@@ -35,14 +36,14 @@ const CATEGORY_ICON_META = {
 };
 const DEFAULT_CATEGORY_ICON = { icon: ShoppingBag, gradient: 'from-secondary to-accent' };
 
-function CategoryCircleRow({ categories, categoryId, onSelect }) {
+function CategoryCircleRow({ categories, categoryId, onSelect, t }) {
   return (
     <div className="flex gap-5 overflow-x-auto pb-2 scrollbar-none">
       <button onClick={() => onSelect('')} className="shrink-0 flex flex-col items-center gap-1.5 w-16">
         <span className={`w-14 h-14 rounded-full flex items-center justify-center text-white shadow-glass transition-transform ${!categoryId ? 'ring-2 ring-offset-2 ring-secondary scale-105' : ''} bg-ink`}>
           <Grid3x3 className="w-5 h-5" />
         </span>
-        <span className={`text-[11px] font-semibold text-center leading-tight ${!categoryId ? 'text-secondary' : 'text-ink/60'}`}>All</span>
+        <span className={`text-[11px] font-semibold text-center leading-tight ${!categoryId ? 'text-secondary' : 'text-ink/60'}`}>{t('shop_all')}</span>
       </button>
       {categories.map((c) => {
         const meta = CATEGORY_ICON_META[c.name] || DEFAULT_CATEGORY_ICON;
@@ -85,6 +86,7 @@ function ProductRow({ title, icon: Icon, products }) {
 }
 
 export default function Shop() {
+  const { t } = useLanguage();
   const [categories, setCategories] = useState([]);
   const [categoryId, setCategoryId] = useState('');
   const [search, setSearch] = useState('');
@@ -141,14 +143,14 @@ export default function Shop() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search products by name, category, description..."
+            placeholder={t('shop_search_placeholder')}
             className="w-full pl-11 pr-10 py-3.5 rounded-full border border-ink/10 bg-white shadow-glass focus:outline-none focus:ring-2 focus:ring-secondary text-sm"
           />
           {search && (
             <button
               type="button"
               onClick={() => setSearch('')}
-              aria-label="Clear search"
+              aria-label={t('generic_clear_search')}
               className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-surface flex items-center justify-center text-ink/40 hover:text-ink"
             >
               <X className="w-4 h-4" />
@@ -157,13 +159,13 @@ export default function Shop() {
         </motion.form>
 
         {!isFiltering && (
-          <ProductRow title="New Arrivals" icon={Sparkles} products={newArrivals} />
+          <ProductRow title={t('shop_new_arrivals')} icon={Sparkles} products={newArrivals} />
         )}
 
         {/* Category row - a circle + label per category (SHEIN/Amazon-style
             quick scan) instead of plain text pills. */}
         <div className="mb-4">
-          <CategoryCircleRow categories={topCategories} categoryId={categoryId} onSelect={setCategoryId} />
+          <CategoryCircleRow categories={topCategories} categoryId={categoryId} onSelect={setCategoryId} t={t} />
           {subCategories.length > 0 && (
             <div className="flex gap-2 overflow-x-auto pb-1 mt-2 scrollbar-none">
               {subCategories.map((sub) => (
@@ -182,28 +184,28 @@ export default function Shop() {
         {/* Filters */}
         <div className="flex flex-wrap items-center gap-3 mb-8">
           <select value={sort} onChange={(e) => setSort(e.target.value)} className="px-4 py-2 rounded-full border border-ink/10 bg-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-secondary">
-            {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{t(o.labelKey)}</option>)}
           </select>
           <input
             type="number" min="0" value={minPrice} onChange={(e) => setMinPrice(e.target.value)}
-            placeholder="Min N$" className="w-24 px-3 py-2 rounded-full border border-ink/10 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-secondary"
+            placeholder={t('shop_min_price')} className="w-24 px-3 py-2 rounded-full border border-ink/10 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-secondary"
           />
           <input
             type="number" min="0" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)}
-            placeholder="Max N$" className="w-24 px-3 py-2 rounded-full border border-ink/10 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-secondary"
+            placeholder={t('shop_max_price')} className="w-24 px-3 py-2 rounded-full border border-ink/10 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-secondary"
           />
           <button
             onClick={() => setOnSale((v) => !v)}
             className={`px-4 py-2 rounded-full text-xs font-bold transition ${onSale ? 'bg-accent text-white shadow-glass' : 'bg-white text-ink/70 border border-ink/10'}`}
           >
-            On Sale
+            {t('shop_on_sale')}
           </button>
           {isFiltering && (
             <button
               onClick={() => { setSearch(''); setCategoryId(''); setSort(''); setOnSale(false); setMinPrice(''); setMaxPrice(''); }}
               className="text-xs font-semibold text-secondary"
             >
-              Clear filters
+              {t('shop_clear_filters')}
             </button>
           )}
         </div>
@@ -223,8 +225,8 @@ export default function Shop() {
             <div className="w-16 h-16 rounded-full bg-brand-gradient-soft flex items-center justify-center mb-4">
               <Inbox className="w-7 h-7 text-secondary" />
             </div>
-            <h3 className="font-display font-semibold text-lg text-ink mb-1">No products found</h3>
-            <p className="text-ink/50 text-sm">Try a different search, category, or price range.</p>
+            <h3 className="font-display font-semibold text-lg text-ink mb-1">{t('shop_no_products')}</h3>
+            <p className="text-ink/50 text-sm">{t('shop_try_different')}</p>
           </div>
         ) : (
           <>
@@ -244,7 +246,7 @@ export default function Shop() {
               ))}
             </motion.div>
 
-            {!isFiltering && <ProductRow title="Featured" icon={Tag} products={featured} />}
+            {!isFiltering && <ProductRow title={t('shop_featured')} icon={Tag} products={featured} />}
 
             {items.length > 12 && (
               <motion.div initial="hidden" animate="visible" variants={stagger} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-4">
@@ -261,7 +263,7 @@ export default function Shop() {
                   className="px-6 py-3 rounded-full glass-card font-semibold text-sm disabled:opacity-60 flex items-center gap-2"
                 >
                   {loadingMore && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {loadingMore ? 'Loading...' : 'Load More'}
+                  {loadingMore ? t('generic_loading') : t('generic_load_more')}
                   {!loadingMore && <ArrowRight className="w-3.5 h-3.5" />}
                 </button>
               </div>

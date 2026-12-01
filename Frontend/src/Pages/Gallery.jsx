@@ -2,19 +2,21 @@ import React, { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import ContentViewerModal from '../Components/ContentViewerModal.jsx';
 import { usePaginatedList } from '../hooks/usePaginatedList.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 // Gallery deliberately has no category filter (spec) and no language
 // filter (gallery items always store language: null by design) — a
 // simple, uncategorized wall of photos.
 export default function Gallery() {
+  const { t } = useLanguage();
   const [activeItem, setActiveItem] = useState(null);
 
   const { items, loading, loadingMore, hasMore, loadMore } = usePaginatedList('/gallery', {}, 40);
 
   return (
     <div className="px-4 sm:px-6 lg:px-8 py-14">
-      <h1 className="text-3xl font-bold mb-2">Gallery</h1>
-      <p className="text-ink/60 mb-8">Moments captured from ministry events, services, and outreach.</p>
+      <h1 className="text-3xl font-bold mb-2">{t('nav_gallery')}</h1>
+      <p className="text-ink/60 mb-8">{t('gallery_subtitle')}</p>
 
       {loading ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
@@ -23,7 +25,7 @@ export default function Gallery() {
           ))}
         </div>
       ) : items.length === 0 ? (
-        <p className="text-ink/50">No gallery photos published yet. Check back soon.</p>
+        <p className="text-ink/50">{t('gallery_empty')}</p>
       ) : (
         <>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
@@ -45,7 +47,7 @@ export default function Gallery() {
                 className="px-6 py-3 rounded-full glass-card font-semibold text-sm disabled:opacity-60 flex items-center gap-2"
               >
                 {loadingMore && <Loader2 className="w-4 h-4 animate-spin" />}
-                {loadingMore ? 'Loading...' : 'Load More'}
+                {loadingMore ? t('generic_loading') : t('generic_load_more')}
               </button>
             </div>
           )}

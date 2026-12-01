@@ -16,6 +16,7 @@ import heroBg from '../assets/bg.png';
 // the left/right decorative vines.
 import heroBgMobile from '../assets/bg-mobile.webp';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 // The four category cards, in the requested order — icon/gradient per
 // category since there's no per-category photo asset in the project and
@@ -26,10 +27,10 @@ import { useAuth } from '../context/AuthContext.jsx';
 // or reordered category in the database is still handled without a
 // code change - a name with no match here just doesn't render a card.
 const CATEGORY_CARD_META = {
-  'Dress Reform':     { icon: Shirt, gradient: 'from-orange-400 to-amber-500', tagline: 'Modesty & godly living' },
-  'Health Reform':    { icon: HeartPulse, gradient: 'from-emerald-400 to-teal-500', tagline: 'Wellness of body & soul' },
-  'Spiritual Reform':  { icon: Sparkles, gradient: 'from-purple-400 to-secondary', tagline: 'Renewal in Christ' },
-  'Prophecy':          { icon: ScrollText, gradient: 'from-rose-400 to-pink-500', tagline: "Bible wisdom for today" },
+  'Dress Reform':     { icon: Shirt, gradient: 'from-orange-400 to-amber-500', taglineKey: 'home_cat_dress_reform' },
+  'Health Reform':    { icon: HeartPulse, gradient: 'from-emerald-400 to-teal-500', taglineKey: 'home_cat_health_reform' },
+  'Spiritual Reform':  { icon: Sparkles, gradient: 'from-purple-400 to-secondary', taglineKey: 'home_cat_spiritual_reform' },
+  'Prophecy':          { icon: ScrollText, gradient: 'from-rose-400 to-pink-500', taglineKey: 'home_cat_prophecy' },
 };
 const CATEGORY_CARD_ORDER = ['Dress Reform', 'Health Reform', 'Spiritual Reform', 'Prophecy'];
 
@@ -122,6 +123,7 @@ function AnimatedGrid({ items, cols = 'md:grid-cols-3', onItemClick }) {
 }
 
 function CategoryCard({ category }) {
+  const { t } = useLanguage();
   const meta = CATEGORY_CARD_META[category.name];
   if (!meta) return null;
   const Icon = meta.icon;
@@ -146,7 +148,7 @@ function CategoryCard({ category }) {
         <div className="relative z-10 h-full flex flex-col justify-end p-5 sm:p-6">
           <Icon className="w-8 h-8 text-white mb-2 drop-shadow" />
           <h3 className="font-display font-bold text-lg sm:text-xl text-white leading-tight">{category.name}</h3>
-          <p className="text-white/80 text-xs mt-1">{meta.tagline}</p>
+          <p className="text-white/80 text-xs mt-1">{t(meta.taglineKey)}</p>
         </div>
       </Link>
     </motion.div>
@@ -154,6 +156,7 @@ function CategoryCard({ category }) {
 }
 
 export default function Home() {
+  const { t } = useLanguage();
   const [featured, setFeatured] = useState([]);
   const [devotions, setDevotions] = useState([]);
   const [news, setNews] = useState([]);
@@ -202,11 +205,11 @@ export default function Home() {
     try {
       const r = await api.post('/testimonials', { body: testimonyText });
       setTestimonyStatus('success');
-      setTestimonyMessage(r.data.message || 'Submitted for review!');
+      setTestimonyMessage(r.data.message || t('home_testimony_submitted'));
       setTestimonyText('');
     } catch (err) {
       setTestimonyStatus('error');
-      setTestimonyMessage(err.response?.data?.message || 'Something went wrong.');
+      setTestimonyMessage(err.response?.data?.message || t('generic_error'));
     }
   }
 
@@ -220,15 +223,15 @@ export default function Home() {
     try {
       const r = await api.post('/newsletter/subscribe', { email });
       setSubStatus('success');
-      let message = r.data.message || "You're subscribed! You'll receive new AIMsisters devotions and ministry news in your inbox.";
+      let message = r.data.message || t('home_newsletter_success');
       if (r.data.data?.email_sent === false) {
-        message += ' (We could not send a confirmation email right now, but you are on the list.)';
+        message += ' ' + t('home_newsletter_no_email');
       }
       setSubMessage(message);
       setEmail('');
     } catch (err) {
       setSubStatus('error');
-      setSubMessage(err.response?.data?.message || 'Something went wrong. Please try again.');
+      setSubMessage(err.response?.data?.message || t('generic_error_retry'));
     }
   }
 
@@ -270,16 +273,19 @@ export default function Home() {
                   the smaller size lets this wrap naturally instead of
                   forcing "Sharing the Everlasting Gospel" itself to wrap
                   an extra, uneven time before reaching the break. */}
-              Sharing the Everlasting Gospel{' '}
-              <br className="hidden md:block" />Through Faith and Technology
+              {t('home_hero_tagline_1')}{' '}
+              <br className="hidden md:block" />{t('home_hero_tagline_2')}
             </motion.p>
+            {/* Direct Bible verse quotation (Mark 16:15) - never auto-
+                translated; t() falls back to the English KJV text in
+                translations.js until a verified Oshiwambo Bible
+                translation is supplied for this key. */}
             <motion.blockquote
               className="text-white/85 italic text-base mb-8 border-l-2 border-white/40 pl-4"
               initial="hidden" whileInView="visible" viewport={{ once: true }}
               variants={fadeUp} transition={{ delay: 0.2 }}
             >
-              "Go ye into all the world,
-              <br />and preach the gospel to every creature."
+              {t('verse_mark_16_15')}
               <br /><span className="not-italic font-semibold">— Mark 16:15</span>
             </motion.blockquote>
             <motion.div
@@ -293,10 +299,10 @@ export default function Home() {
                   happened because flex-wrap let each button size itself to
                   its own text once there wasn't room side by side. */}
               <Link to="/content" className="w-full sm:w-auto text-center px-8 py-3 rounded-full bg-secondary text-white font-semibold shadow-glass hover:opacity-90 transition">
-                Explore Content
+                {t('home_explore_content')}
               </Link>
               <Link to="/devotions" className="w-full sm:w-auto text-center px-8 py-3 rounded-full border-2 border-white text-white font-semibold hover:bg-white/10 transition">
-                Daily Devotion
+                {t('home_daily_devotion')}
               </Link>
             </motion.div>
           </div>
@@ -306,15 +312,15 @@ export default function Home() {
       {/* Featured — only when there's genuinely featured content */}
       {featured.length > 0 && (
         <GlassSection glow>
-          <SectionHeading>Featured Content</SectionHeading>
+          <SectionHeading>{t('home_featured_content')}</SectionHeading>
           <AnimatedGrid items={featured} onItemClick={handleOpenItem} />
         </GlassSection>
       )}
 
       {devotions.length > 0 && (
         <GlassSection>
-          <SectionHeading action={<Link to="/devotions" className="text-secondary text-sm font-semibold">View all →</Link>}>
-            Latest Devotions
+          <SectionHeading action={<Link to="/devotions" className="text-secondary text-sm font-semibold">{t('home_view_all')}</Link>}>
+            {t('home_latest_devotions')}
           </SectionHeading>
           <AnimatedGrid items={devotions} onItemClick={handleOpenItem} />
         </GlassSection>
@@ -322,8 +328,8 @@ export default function Home() {
 
       {news.length > 0 && (
         <GlassSection>
-          <SectionHeading action={<Link to="/news" className="text-secondary text-sm font-semibold">View all →</Link>}>
-            Latest News
+          <SectionHeading action={<Link to="/news" className="text-secondary text-sm font-semibold">{t('home_view_all')}</Link>}>
+            {t('home_latest_news')}
           </SectionHeading>
           <AnimatedGrid items={news} onItemClick={handleOpenItem} />
         </GlassSection>
@@ -332,8 +338,8 @@ export default function Home() {
       {/* Category cards — deliberately no "Popular Categories" heading */}
       {categories.length > 0 && (
         <GlassSection>
-          <SectionHeading subtitle="Find teaching and inspiration built around what matters to you.">
-            Explore by Focus
+          <SectionHeading subtitle={t('home_explore_focus_subtitle')}>
+            {t('home_explore_focus')}
           </SectionHeading>
           <motion.div
             className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
@@ -369,19 +375,19 @@ export default function Home() {
             initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}
             className="text-3xl md:text-4xl font-display font-bold text-white mb-6"
           >
-            Our Mission
+            {t('home_our_mission')}
           </motion.h2>
           <motion.p
             initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} transition={{ delay: 0.1 }}
             className="text-white/85 text-lg leading-relaxed max-w-2xl mx-auto"
           >
-            To spread the everlasting Gospel by using digital media, prayer, Bible-based teaching, community
-            outreach, and Christian resources that strengthen believers and reach souls for Christ.
+            {t('home_mission_text')}
           </motion.p>
         </div>
       </section>
 
-      {/* Matthew 24:14 */}
+      {/* Matthew 24:14 - direct Bible verse quotation, never auto-
+          translated; see the note on the Mark 16:15 blockquote above. */}
       <section className="relative py-20 overflow-hidden bg-surface">
         <div className="absolute inset-0 bg-brand-gradient-soft" />
         <motion.div
@@ -390,8 +396,7 @@ export default function Home() {
         >
           <Quote className="w-8 h-8 text-secondary/50 mx-auto mb-5" />
           <p className="font-display italic text-xl sm:text-2xl md:text-3xl text-ink leading-snug mb-4">
-            "And this gospel of the kingdom shall be preached in all the world for a witness unto all nations;
-            and then shall the end come."
+            {t('verse_matthew_24_14')}
           </p>
           <p className="font-semibold text-secondary tracking-wide">Matthew 24:14 (KJV)</p>
         </motion.div>
@@ -399,8 +404,8 @@ export default function Home() {
 
       {gallery.length > 0 && (
         <GlassSection>
-          <SectionHeading action={<Link to="/gallery" className="text-secondary text-sm font-semibold">View all →</Link>}>
-            Gallery
+          <SectionHeading action={<Link to="/gallery" className="text-secondary text-sm font-semibold">{t('home_view_all')}</Link>}>
+            {t('nav_gallery')}
           </SectionHeading>
           <motion.div
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
@@ -431,26 +436,26 @@ export default function Home() {
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-secondary/10 blur-3xl pointer-events-none" />
           <div className="relative z-10 max-w-7xl mx-auto px-6">
             <SectionHeading
-              subtitle={testimonials.length > 0 ? 'Real stories from our community.' : undefined}
+              subtitle={testimonials.length > 0 ? t('home_testimonials_subtitle') : undefined}
               action={
                 user ? (
                   <button
                     onClick={() => setShowTestimonyForm((v) => !v)}
                     className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 rounded-full bg-secondary/10 text-secondary text-sm font-semibold hover:bg-secondary/15 transition"
                   >
-                    {showTestimonyForm ? 'Cancel' : <><PenLine className="w-4 h-4" /> Share Your Testimony</>}
+                    {showTestimonyForm ? t('generic_cancel') : <><PenLine className="w-4 h-4" /> {t('home_share_testimony')}</>}
                   </button>
                 ) : (
                   <Link
                     to="/login"
                     className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 rounded-full bg-secondary/10 text-secondary text-sm font-semibold hover:bg-secondary/15 transition"
                   >
-                    <PenLine className="w-4 h-4" /> Sign in to share yours
+                    <PenLine className="w-4 h-4" /> {t('home_sign_in_to_share')}
                   </Link>
                 )
               }
             >
-              Testimonies
+              {t('home_testimonies')}
             </SectionHeading>
 
             {showTestimonyForm && (
@@ -466,7 +471,7 @@ export default function Home() {
                   rows={4}
                   value={testimonyText}
                   onChange={(e) => setTestimonyText(e.target.value)}
-                  placeholder="Share how God has worked in your life..."
+                  placeholder={t('home_testimony_placeholder')}
                   className="w-full px-4 py-3 rounded-2xl border border-ink/10 focus:outline-none focus:ring-2 focus:ring-secondary text-sm resize-none"
                 />
                 <div className="flex items-center justify-between mt-3">
@@ -479,7 +484,7 @@ export default function Home() {
                     disabled={testimonyStatus === 'loading'}
                     className="ml-auto px-6 py-2.5 rounded-full bg-brand-gradient text-white text-sm font-semibold shadow-glass disabled:opacity-60"
                   >
-                    {testimonyStatus === 'loading' ? 'Submitting...' : 'Submit'}
+                    {testimonyStatus === 'loading' ? t('generic_submitting') : t('generic_submit')}
                   </button>
                 </div>
               </motion.form>
@@ -503,7 +508,7 @@ export default function Home() {
                   to="/testimonials"
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-secondary hover:text-ink transition"
                 >
-                  View all testimonies <ArrowRight className="w-4 h-4" />
+                  {t('home_view_all_testimonies')} <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             )}
@@ -530,9 +535,9 @@ export default function Home() {
           <div className="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center mx-auto mb-6 shadow-glass">
             <Mail className="w-7 h-7 text-accent" />
           </div>
-          <h2 className="text-2xl sm:text-3xl font-display font-bold text-white mb-3">Stay Connected</h2>
+          <h2 className="text-2xl sm:text-3xl font-display font-bold text-white mb-3">{t('home_stay_connected')}</h2>
           <p className="text-white/70 mb-8 max-w-md mx-auto">
-            Subscribe to receive new devotions and ministry news directly in your inbox.
+            {t('home_newsletter_text')}
           </p>
           <form className="flex flex-col sm:flex-row gap-3 justify-center max-w-lg mx-auto" onSubmit={handleSubscribe}>
             <input
@@ -540,7 +545,7 @@ export default function Home() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Your email address"
+              placeholder={t('home_email_placeholder')}
               className="flex-1 px-5 py-3.5 rounded-full border-0 bg-white/95 shadow-glass focus:outline-none focus:ring-2 focus:ring-accent text-sm"
             />
             <motion.button
@@ -549,7 +554,7 @@ export default function Home() {
               disabled={subStatus === 'loading'}
               className="px-7 py-3.5 rounded-full bg-white text-secondary font-semibold shadow-glass hover:opacity-90 transition disabled:opacity-60 flex items-center justify-center gap-2 shrink-0"
             >
-              {subStatus === 'loading' ? 'Subscribing...' : <>Subscribe <Send className="w-4 h-4" /></>}
+              {subStatus === 'loading' ? t('home_subscribing') : <>{t('home_subscribe')} <Send className="w-4 h-4" /></>}
             </motion.button>
           </form>
           {subMessage && (

@@ -4,19 +4,21 @@ import { PlayCircle, Layers, ArrowLeft, Headphones, FileText, BookOpen } from 'l
 import api from '../api/axios.js';
 import ContentViewerModal from '../Components/ContentViewerModal.jsx';
 import { getItemKind } from '../utils/mediaKind.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
-const KIND_LABEL = { video: 'Watch', pdf: 'Read', audio: 'Listen', article: 'Read', image: 'View' };
+const KIND_LABEL_KEY = { video: 'kind_watch', pdf: 'kind_read', audio: 'kind_listen', article: 'kind_read', image: 'kind_view' };
 
 // Bible Study series only (migration 039 narrowed bible_studies.format
 // to exactly these two) - a book like Daniel can have its chapters
 // available as both, so this asks which one to browse before showing
 // any episodes, rather than mixing audio and PDF chapters into one list.
 const FORMAT_CHOICES = {
-  audio: { label: 'Audio', icon: Headphones },
-  pdf: { label: 'PDF', icon: FileText },
+  audio: { labelKey: 'bible_studies_format_audio', icon: Headphones },
+  pdf: { labelKey: 'bible_studies_format_pdf', icon: FileText },
 };
 
 export default function SeriesDetail() {
+  const { t } = useLanguage();
   const { slugOrId } = useParams();
   const [series, setSeries] = useState(null);
   const [episodes, setEpisodes] = useState([]);
@@ -42,7 +44,7 @@ export default function SeriesDetail() {
   // Explore More) - never from the generic /series grid - so "back"
   // should return there, not to /series, which the user never came from.
   const backTo = isBibleStudySeries ? '/bible-studies' : '/series';
-  const backLabel = isBibleStudySeries ? 'Back to Bible Studies' : 'Back to Series';
+  const backLabel = t(isBibleStudySeries ? 'series_detail_back_bible_studies' : 'series_detail_back_series');
 
   const availableFormats = useMemo(() => {
     if (!isBibleStudySeries) return [];
@@ -97,7 +99,7 @@ export default function SeriesDetail() {
       </div>
     );
   }
-  if (!series) return <div className="max-w-5xl mx-auto px-6 py-24 text-ink/50">Series not found. <Link to="/series" className="text-secondary font-semibold">Back to Series</Link></div>;
+  if (!series) return <div className="max-w-5xl mx-auto px-6 py-24 text-ink/50">{t('series_detail_not_found')} <Link to="/series" className="text-secondary font-semibold">{t('series_detail_back_series')}</Link></div>;
 
   return (
     <div className="max-w-5xl mx-auto px-6 py-12">
@@ -122,11 +124,11 @@ export default function SeriesDetail() {
               </span>
             )}
             <span className="px-3 py-1 rounded-full bg-brand-gradient text-white text-[11px] font-semibold flex items-center gap-1">
-              <PlayCircle className="w-3 h-3" /> {episodes.length} {episodes.length === 1 ? 'Episode' : 'Episodes'}
+              <PlayCircle className="w-3 h-3" /> {episodes.length} {t(episodes.length === 1 ? 'series_episode_one' : 'series_episode_many')}
             </span>
             {seasonNumbers.length > 1 && (
               <span className="px-3 py-1 rounded-full bg-white/15 backdrop-blur text-white text-[11px] font-semibold">
-                {seasonNumbers.length} Seasons
+                {seasonNumbers.length} {t('series_detail_season_many')}
               </span>
             )}
           </div>
@@ -149,11 +151,11 @@ export default function SeriesDetail() {
 
       {needsFormatChoice ? (
         <div className="py-6">
-          <h2 className="text-xl font-display font-bold text-ink text-center mb-1">How would you like to study {series.title}?</h2>
-          <p className="text-ink/50 text-sm text-center mb-8">Choose a format - you can switch anytime.</p>
+          <h2 className="text-xl font-display font-bold text-ink text-center mb-1">{t('series_detail_choose_format_title').replace('{title}', series.title)}</h2>
+          <p className="text-ink/50 text-sm text-center mb-8">{t('series_detail_choose_format_subtitle')}</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-xl mx-auto">
             {availableFormats.map((fmt) => {
-              const { label, icon: Icon } = FORMAT_CHOICES[fmt];
+              const { labelKey, icon: Icon } = FORMAT_CHOICES[fmt];
               const count = episodes.filter((ep) => getItemKind(ep) === fmt).length;
               return (
                 <button
@@ -164,8 +166,8 @@ export default function SeriesDetail() {
                   <span className="w-16 h-16 rounded-full bg-brand-gradient-soft flex items-center justify-center group-hover:bg-brand-gradient transition-colors">
                     <Icon className="w-7 h-7 text-secondary group-hover:text-white transition-colors" />
                   </span>
-                  <span className="font-display font-bold text-lg text-ink">{label}</span>
-                  <span className="text-xs text-ink/50">{count} {count === 1 ? 'chapter' : 'chapters'}</span>
+                  <span className="font-display font-bold text-lg text-ink">{t(labelKey)}</span>
+                  <span className="text-xs text-ink/50">{count} {t(count === 1 ? 'bible_studies_chapter_one' : 'bible_studies_chapter_many')}</span>
                 </button>
               );
             })}
@@ -184,7 +186,7 @@ export default function SeriesDetail() {
                       activeSeason === s ? 'bg-brand-gradient text-white shadow-glass' : 'bg-white text-ink/70 border border-ink/10 hover:border-secondary/40'
                     }`}
                   >
-                    Season {s}
+                    {t('series_detail_season_one')} {s}
                   </button>
                 ))}
               </div>
@@ -198,7 +200,7 @@ export default function SeriesDetail() {
                   const Icon = FORMAT_CHOICES[chosenFormat]?.icon;
                   return Icon ? <Icon className="w-3.5 h-3.5" /> : null;
                 })()}
-                Switch format
+                {t('series_detail_switch_format')}
               </button>
             )}
           </div>
@@ -228,12 +230,12 @@ export default function SeriesDetail() {
                       </span>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-secondary mb-0.5 sm:hidden">Episode {ep.episode_number}</p>
+                      <p className="text-xs font-semibold text-secondary mb-0.5 sm:hidden">{t('series_episode_one')} {ep.episode_number}</p>
                       <h4 className="font-semibold truncate group-hover:text-secondary transition-colors">{ep.title}</h4>
                       {ep.description && <p className="text-xs text-ink/50 line-clamp-1 mt-0.5">{ep.description}</p>}
                     </div>
                     <span className="hidden sm:inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-white bg-brand-gradient px-3 py-1.5 rounded-full">
-                      {KIND_LABEL[kind] || 'View'}
+                      {t(KIND_LABEL_KEY[kind] || 'kind_view')}
                     </span>
                   </button>
                 );

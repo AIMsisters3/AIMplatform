@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { BookOpen, ArrowLeft, Inbox, Puzzle } from 'lucide-react';
 import api from '../../api/axios.js';
+import { useLanguage } from '../../context/LanguageContext.jsx';
 
 export default function LessonsList() {
+  const { t } = useLanguage();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [topic, setTopic] = useState('');
@@ -25,24 +27,24 @@ export default function LessonsList() {
       <section className="bg-gradient-to-br from-sky-400 to-blue-500 pt-10 pb-14 px-6">
         <div className="max-w-5xl mx-auto">
           <Link to="/kids" className="inline-flex items-center gap-1.5 text-white/90 font-bold text-sm mb-4">
-            <ArrowLeft className="w-4 h-4" /> Back to Little Lights
+            <ArrowLeft className="w-4 h-4" /> {t('kids_back_to_hub')}
           </Link>
           <div className="flex items-center gap-3 mb-2">
             <span className="w-12 h-12 rounded-full bg-white/25 flex items-center justify-center shrink-0">
               <BookOpen className="w-6 h-6 text-white" />
             </span>
-            <h1 className="font-display font-extrabold text-3xl sm:text-4xl text-white">Bible Lessons</h1>
+            <h1 className="font-display font-extrabold text-3xl sm:text-4xl text-white">{t('kids_lessons_title')}</h1>
           </div>
-          <p className="text-white/90 font-medium">Learn something new about God today!</p>
+          <p className="text-white/90 font-medium">{t('kids_lessons_subtitle')}</p>
         </div>
       </section>
 
       <div className="px-4 sm:px-6 lg:px-8 py-10">
         {topics.length > 0 && (
           <div className="flex flex-wrap gap-2 mb-8">
-            <button onClick={() => setTopic('')} className={`px-4 py-2 rounded-full text-sm font-bold ${!topic ? 'bg-sky-500 text-white' : 'bg-white text-ink/60 shadow-sm'}`}>All</button>
-            {topics.map((t) => (
-              <button key={t} onClick={() => setTopic(t)} className={`px-4 py-2 rounded-full text-sm font-bold ${topic === t ? 'bg-sky-500 text-white' : 'bg-white text-ink/60 shadow-sm'}`}>{t}</button>
+            <button onClick={() => setTopic('')} className={`px-4 py-2 rounded-full text-sm font-bold ${!topic ? 'bg-sky-500 text-white' : 'bg-white text-ink/60 shadow-sm'}`}>{t('generic_all')}</button>
+            {topics.map((topicVal) => (
+              <button key={topicVal} onClick={() => setTopic(topicVal)} className={`px-4 py-2 rounded-full text-sm font-bold ${topic === topicVal ? 'bg-sky-500 text-white' : 'bg-white text-ink/60 shadow-sm'}`}>{topicVal}</button>
             ))}
           </div>
         )}
@@ -54,7 +56,7 @@ export default function LessonsList() {
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center text-center py-20">
             <Inbox className="w-10 h-10 text-ink/25 mb-3" />
-            <p className="text-ink/50 font-medium">No lessons yet - check back soon!</p>
+            <p className="text-ink/50 font-medium">{t('kids_lessons_empty')}</p>
           </div>
         ) : (
           <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" initial="hidden" animate="visible"
@@ -75,7 +77,7 @@ export default function LessonsList() {
                     <h3 className="font-display font-bold text-ink leading-snug line-clamp-1 mt-0.5">{l.title}</h3>
                     {l.activities_count > 0 && (
                       <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 bg-emerald-50 rounded-full px-2.5 py-1 mt-2">
-                        <Puzzle className="w-3 h-3" /> {l.activities_count} {l.activities_count === 1 ? 'activity' : 'activities'}
+                        <Puzzle className="w-3 h-3" /> {l.activities_count} {l.activities_count === 1 ? t('kids_activity_one') : t('kids_activity_many')}
                       </span>
                     )}
                   </div>

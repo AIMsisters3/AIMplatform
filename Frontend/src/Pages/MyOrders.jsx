@@ -3,18 +3,19 @@ import { Link } from 'react-router-dom';
 import { Package, Clock, Truck, Link2, Upload, Loader2, Eye, CheckCircle2, XCircle, FileText, AlertCircle, MapPin } from 'lucide-react';
 import api from '../api/axios.js';
 import FulfillmentChoice from '../Components/FulfillmentChoice.jsx';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 const DOCUMENT_LINKS = [
-  { type: 'confirmation', label: 'Order Confirmation' },
-  { type: 'invoice', label: 'Invoice' },
-  { type: 'payment_instructions', label: 'Payment Instructions' },
-  { type: 'receipt', label: 'Receipt' },
-  { type: 'deposit_receipt', label: 'Deposit Receipt' },
-  { type: 'balance_statement', label: 'Balance Statement' },
-  { type: 'packing_slip', label: 'Packing Slip' },
-  { type: 'delivery_note', label: 'Delivery Note' },
-  { type: 'pickup_confirmation', label: 'Pickup Confirmation' },
-  { type: 'credit_note', label: 'Refund / Credit Note' },
+  { type: 'confirmation', key: 'mo_doc_confirmation' },
+  { type: 'invoice', key: 'mo_doc_invoice' },
+  { type: 'payment_instructions', key: 'mo_doc_payment_instructions' },
+  { type: 'receipt', key: 'mo_doc_receipt' },
+  { type: 'deposit_receipt', key: 'mo_doc_deposit_receipt' },
+  { type: 'balance_statement', key: 'mo_doc_balance_statement' },
+  { type: 'packing_slip', key: 'mo_doc_packing_slip' },
+  { type: 'delivery_note', key: 'mo_doc_delivery_note' },
+  { type: 'pickup_confirmation', key: 'mo_doc_pickup_confirmation' },
+  { type: 'credit_note', key: 'mo_doc_credit_note' },
 ];
 
 const STATUS_BADGE = {
@@ -42,19 +43,29 @@ const PAYMENT_BADGE = {
 };
 
 const RECORD_BADGE = {
-  awaiting_verification: { label: 'Awaiting Verification', className: 'bg-amber-100 text-amber-700', icon: Clock },
-  verified: { label: 'Verified', className: 'bg-emerald-100 text-emerald-700', icon: CheckCircle2 },
-  rejected: { label: 'Rejected', className: 'bg-red-100 text-red-600', icon: XCircle },
+  awaiting_verification: { labelKey: 'mo_record_awaiting_verification', className: 'bg-amber-100 text-amber-700', icon: Clock },
+  verified: { labelKey: 'mo_record_verified', className: 'bg-emerald-100 text-emerald-700', icon: CheckCircle2 },
+  rejected: { labelKey: 'mo_record_rejected', className: 'bg-red-100 text-red-600', icon: XCircle },
 };
 
-const KIND_LABEL = { pay_later: 'Pay Later', on_order: 'On Order', standard: null };
+const KIND_LABEL_KEY = { pay_later: 'mo_kind_pay_later', on_order: 'mo_kind_on_order', standard: null };
 const CLOSED_PAYMENT_STATES = ['paid', 'cancelled', 'expired', 'refunded'];
 
+// Order/payment/procurement status values are backend enums (see Order
+// model + migration 016/046) - translate the ones we know, but never
+// show a raw translation key for one we don't: fall back to the plain
+// Title Case rendering this always used before, not the key itself.
 function label(s) {
   return (s || '').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
+function statusLabel(s, t, prefix) {
+  const key = `${prefix}${s}`;
+  const val = t(key);
+  return val === key ? label(s) : val;
+}
 
 function PaymentHistory({ orderId, refreshKey }) {
+  const { t } = useLanguage();
   const [records, setRecords] = useState(null);
 
   useEffect(() => {
@@ -74,22 +85,22 @@ function PaymentHistory({ orderId, refreshKey }) {
 
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-semibold text-ink/40">Payment submissions</p>
+      <p className="text-xs font-semibold text-ink/40">{t('mo_payment_submissions')}</p>
       {records.map((r) => {
         const meta = RECORD_BADGE[r.status] || {};
         const Icon = meta.icon || Clock;
         return (
           <div key={r.id} className="flex items-center justify-between gap-3 bg-surface/60 rounded-xl2 px-3 py-2">
             <span className="text-ink/70">
-              N$ {Number(r.amount).toFixed(2)} · {r.method === 'manual_mobile_wallet' ? 'Mobile Wallet' : 'Bank Transfer'}
-              {r.reference && ` · Ref: ${r.reference}`}
+              N$ {Number(r.amount).toFixed(2)} · {r.method === 'manual_mobile_wallet' ? t('mo_mobile_wallet') : t('mo_bank_transfer')}
+              {r.reference && ` · ${t('mo_ref')}: ${r.reference}`}
             </span>
             <div className="flex items-center gap-2 shrink-0">
               {r.proof_file_path && (
-                <button onClick={() => viewProof(r.id)} className="text-secondary" aria-label="View proof"><Eye className="w-3.5 h-3.5" /></button>
+                <button onClick={() => viewProof(r.id)} className="text-secondary" aria-label={t('mo_view_proof')}><Eye className="w-3.5 h-3.5" /></button>
               )}
               <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1 ${meta.className || 'bg-ink/10 text-ink/50'}`}>
-                <Icon className="w-2.5 h-2.5" /> {meta.label || label(r.status)}
+                <Icon className="w-2.5 h-2.5" /> {meta.labelKey ? t(meta.labelKey) : label(r.status)}
               </span>
             </div>
           </div>
@@ -100,6 +111,7 @@ function PaymentHistory({ orderId, refreshKey }) {
 }
 
 function PaymentSubmitForm({ orderId, defaultAmount, onSubmitted }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [method, setMethod] = useState('manual_bank');
   const [amount, setAmount] = useState(defaultAmount.toFixed(2));
@@ -112,7 +124,7 @@ function PaymentSubmitForm({ orderId, defaultAmount, onSubmitted }) {
     e.preventDefault();
     setError('');
     if (!reference.trim() && !file) {
-      setError('Please provide a payment reference and/or upload proof of payment.');
+      setError(t('mo_proof_required'));
       return;
     }
     setSubmitting(true);
@@ -128,7 +140,7 @@ function PaymentSubmitForm({ orderId, defaultAmount, onSubmitted }) {
       setFile(null);
       onSubmitted();
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not submit payment.');
+      setError(err.response?.data?.message || t('mo_submit_payment_error'));
     } finally {
       setSubmitting(false);
     }
@@ -140,7 +152,7 @@ function PaymentSubmitForm({ orderId, defaultAmount, onSubmitted }) {
         onClick={() => setOpen(true)}
         className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl2 bg-brand-gradient text-white text-sm font-bold shadow-glass hover:opacity-90 transition"
       >
-        <Upload className="w-4 h-4" /> Submit Payment Proof
+        <Upload className="w-4 h-4" /> {t('mo_submit_payment_proof')}
       </button>
     );
   }
@@ -149,27 +161,28 @@ function PaymentSubmitForm({ orderId, defaultAmount, onSubmitted }) {
     <form onSubmit={handleSubmit} className="bg-surface/60 rounded-xl2 p-4 space-y-3">
       <div className="grid grid-cols-2 gap-2">
         <select value={method} onChange={(e) => setMethod(e.target.value)} className="px-3 py-2 rounded-xl2 border border-ink/10 text-sm">
-          <option value="manual_bank">Bank Transfer</option>
-          <option value="manual_mobile_wallet">Mobile Wallet</option>
+          <option value="manual_bank">{t('mo_bank_transfer')}</option>
+          <option value="manual_mobile_wallet">{t('mo_mobile_wallet')}</option>
         </select>
         <input type="number" step="0.01" min="0" value={amount} onChange={(e) => setAmount(e.target.value)}
-          placeholder="Amount paid (N$)" className="px-3 py-2 rounded-xl2 border border-ink/10 text-sm" />
+          placeholder={t('mo_amount_paid_placeholder')} className="px-3 py-2 rounded-xl2 border border-ink/10 text-sm" />
       </div>
       <input value={reference} onChange={(e) => setReference(e.target.value)}
-        placeholder="Payment reference (e.g. bank ref number)" className="w-full px-3 py-2 rounded-xl2 border border-ink/10 text-sm" />
+        placeholder={t('mo_reference_placeholder')} className="w-full px-3 py-2 rounded-xl2 border border-ink/10 text-sm" />
       <input type="file" accept="image/*,.pdf" onChange={(e) => setFile(e.target.files[0] || null)} className="text-xs" />
       {error && <p className="text-xs text-red-500">{error}</p>}
       <div className="flex gap-2">
         <button type="submit" disabled={submitting} className="px-4 py-2 rounded-xl2 bg-brand-gradient text-white text-xs font-semibold shadow-glass disabled:opacity-60 flex items-center gap-1.5">
-          {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Submit
+          {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />} {t('generic_submit')}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="px-4 py-2 rounded-xl2 text-xs font-semibold text-ink/50">Cancel</button>
+        <button type="button" onClick={() => setOpen(false)} className="px-4 py-2 rounded-xl2 text-xs font-semibold text-ink/50">{t('generic_cancel')}</button>
       </div>
     </form>
   );
 }
 
 export default function MyOrders() {
+  const { t } = useLanguage();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState(null);
@@ -225,14 +238,14 @@ export default function MyOrders() {
 
   return (
     <div className="max-w-4xl mx-auto px-6 py-14">
-      <h1 className="text-3xl font-bold mb-8">My Orders</h1>
+      <h1 className="text-3xl font-bold mb-8">{t('mo_title')}</h1>
 
       {loading ? (
-        <p className="text-ink/50">Loading orders...</p>
+        <p className="text-ink/50">{t('mo_loading')}</p>
       ) : orders.length === 0 ? (
         <div className="glass-card p-10 text-center">
           <Package className="w-12 h-12 mx-auto text-ink/20 mb-3" />
-          <p className="text-ink/50">You haven't placed any orders yet.</p>
+          <p className="text-ink/50">{t('mo_empty')}</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -246,7 +259,7 @@ export default function MyOrders() {
                 {(canSubmitPayment || needsFulfillment) && (
                   <div className="flex items-center gap-1.5 mb-3 px-3 py-1.5 rounded-full bg-amber-100 text-amber-700 text-xs font-bold w-fit">
                     <AlertCircle className="w-3.5 h-3.5" />
-                    {needsFulfillment ? 'Action needed — choose delivery or pickup' : 'Action needed — submit payment proof'}
+                    {needsFulfillment ? t('mo_action_choose_fulfillment') : t('mo_action_submit_proof')}
                   </div>
                 )}
                 <button
@@ -256,17 +269,17 @@ export default function MyOrders() {
                   <div>
                     <div className="flex items-center gap-2 mb-0.5">
                       <p className="font-semibold">{o.order_number}</p>
-                      {KIND_LABEL[o.order_kind] && (
+                      {KIND_LABEL_KEY[o.order_kind] && (
                         <span className="px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[10px] font-bold flex items-center gap-1">
-                          <Clock className="w-2.5 h-2.5" /> {KIND_LABEL[o.order_kind]}
+                          <Clock className="w-2.5 h-2.5" /> {t(KIND_LABEL_KEY[o.order_kind])}
                         </span>
                       )}
                     </div>
                     <p className="text-xs text-ink/50">{new Date(o.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</p>
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[o.status] || 'bg-ink/10'}`}>{label(o.status)}</span>
-                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${PAYMENT_BADGE[o.payment_state] || 'bg-ink/10'}`}>{label(o.payment_state)}</span>
+                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[o.status] || 'bg-ink/10'}`}>{statusLabel(o.status, t, 'mo_status_')}</span>
+                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${PAYMENT_BADGE[o.payment_state] || 'bg-ink/10'}`}>{statusLabel(o.payment_state, t, 'mo_paystate_')}</span>
                     <span className="font-bold">N$ {Number(o.grand_total).toFixed(2)}</span>
                   </div>
                 </button>
@@ -289,7 +302,7 @@ export default function MyOrders() {
                                 <span className="text-ink/40"> ({Object.values(li.variant_attributes_snapshot).join(', ')})</span>
                               )}
                               {li.sourcing_type_snapshot === 'on_order' && li.procurement_status && (
-                                <span className="ml-2 text-[10px] font-bold text-sky-600 uppercase">{label(li.procurement_status)}</span>
+                                <span className="ml-2 text-[10px] font-bold text-sky-600 uppercase">{statusLabel(li.procurement_status, t, 'mo_proc_')}</span>
                               )}
                             </span>
                             <span>N$ {(li.unit_price * li.quantity).toFixed(2)}</span>
@@ -299,11 +312,11 @@ export default function MyOrders() {
                         {o.order_kind === 'pay_later' && d.pay_later && (
                           <div className="bg-surface/60 rounded-xl2 px-4 py-3">
                             {d.pay_later.approved_at ? (
-                              <p className="text-ink/70">Payment due by <span className="font-semibold">{new Date(d.pay_later.due_at).toLocaleString()}</span></p>
+                              <p className="text-ink/70">{t('mo_payment_due_by')} <span className="font-semibold">{new Date(d.pay_later.due_at).toLocaleString()}</span></p>
                             ) : d.pay_later.declined_at ? (
-                              <p className="text-red-600">Request declined{d.pay_later.decline_reason ? `: ${d.pay_later.decline_reason}` : '.'}</p>
+                              <p className="text-red-600">{t('mo_request_declined')}{d.pay_later.decline_reason ? `: ${d.pay_later.decline_reason}` : '.'}</p>
                             ) : (
-                              <p className="text-ink/70">Your Pay Later request is awaiting approval.</p>
+                              <p className="text-ink/70">{t('mo_pay_later_awaiting')}</p>
                             )}
                           </div>
                         )}
@@ -312,17 +325,17 @@ export default function MyOrders() {
                           <div className="bg-surface/60 rounded-xl2 px-4 py-3 space-y-1">
                             {o.deposit_amount ? (
                               <>
-                                <p className="text-ink/70">Deposit ({o.deposit_percent}%): <span className="font-semibold">N$ {Number(o.deposit_amount).toFixed(2)}</span></p>
-                                {o.deposit_deadline_at && <p className="text-ink/70">Due by <span className="font-semibold">{new Date(o.deposit_deadline_at).toLocaleString()}</span></p>}
+                                <p className="text-ink/70">{t('mo_deposit')} ({o.deposit_percent}%): <span className="font-semibold">N$ {Number(o.deposit_amount).toFixed(2)}</span></p>
+                                {o.deposit_deadline_at && <p className="text-ink/70">{t('mo_due_by')} <span className="font-semibold">{new Date(o.deposit_deadline_at).toLocaleString()}</span></p>}
                               </>
                             ) : (
-                              <p className="text-ink/70">We're finalizing your deposit amount and supplier timeline — you'll be notified shortly.</p>
+                              <p className="text-ink/70">{t('mo_finalizing_deposit')}</p>
                             )}
                           </div>
                         )}
 
                         {balanceDue > 0 && (
-                          <p className="text-ink/70">Balance due: <span className="font-semibold">N$ {balanceDue.toFixed(2)}</span></p>
+                          <p className="text-ink/70">{t('mo_balance_due')}: <span className="font-semibold">N$ {balanceDue.toFixed(2)}</span></p>
                         )}
 
                         <PaymentHistory orderId={o.id} refreshKey={paymentsRefresh[o.id] || 0} />
@@ -337,31 +350,31 @@ export default function MyOrders() {
 
                         {d.sibling_orders?.length > 0 && (
                           <p className="flex items-center gap-1.5 text-ink/50 text-xs">
-                            <Link2 className="w-3.5 h-3.5" /> Split from the same checkout: {d.sibling_orders.map((s) => s.order_number).join(', ')}
+                            <Link2 className="w-3.5 h-3.5" /> {t('mo_split_checkout')}: {d.sibling_orders.map((s) => s.order_number).join(', ')}
                           </p>
                         )}
 
                         {o.tracking_number && (
-                          <p className="text-ink/60">Tracking number: <span className="font-semibold">{o.tracking_number}</span></p>
+                          <p className="text-ink/60">{t('mo_tracking_number')}: <span className="font-semibold">{o.tracking_number}</span></p>
                         )}
                         {o.fulfillment_type ? (
                           <p className="text-ink/50 flex items-center gap-1.5">
-                            <Truck className="w-3.5 h-3.5" /> {o.fulfillment_type === 'pickup' ? 'Pickup' : 'Delivery'}
+                            <Truck className="w-3.5 h-3.5" /> {o.fulfillment_type === 'pickup' ? t('mo_pickup') : t('mo_delivery')}
                             {o.delivery_area_name_snapshot ? ` — ${o.delivery_area_name_snapshot}` : ''}
                             {o.delivery_manual_address ? ` — ${o.delivery_manual_address}` : ''}
                             {o.delivery_fee_quote_source === 'pending_manual' && (
-                              <span className="flex items-center gap-1 text-amber-600 font-semibold"><MapPin className="w-3 h-3" /> fee to be confirmed by our team</span>
+                              <span className="flex items-center gap-1 text-amber-600 font-semibold"><MapPin className="w-3 h-3" /> {t('mo_fee_tbc')}</span>
                             )}
                           </p>
                         ) : !needsFulfillment ? (
                           <p className="text-ink/40 flex items-center gap-1.5 text-xs">
-                            <Truck className="w-3.5 h-3.5" /> Delivery/pickup will be arranged once this order is ready.
+                            <Truck className="w-3.5 h-3.5" /> {t('mo_fulfillment_pending')}
                           </p>
                         ) : null}
 
                         <div className="pt-2 border-t border-ink/10">
                           <p className="text-xs font-semibold text-ink/40 mb-1.5 flex items-center gap-1.5">
-                            <FileText className="w-3.5 h-3.5" /> Documents
+                            <FileText className="w-3.5 h-3.5" /> {t('mo_documents')}
                           </p>
                           <div className="flex flex-wrap gap-x-3 gap-y-1">
                             {DOCUMENT_LINKS.filter(({ type }) => {
@@ -373,7 +386,7 @@ export default function MyOrders() {
                               if (type === 'pickup_confirmation' && o.fulfillment_type !== 'pickup') return false;
                               if (type === 'credit_note' && !['refunded', 'partially_refunded'].includes(o.payment_state)) return false;
                               return true;
-                            }).map(({ type, label: docLabel }) => (
+                            }).map(({ type, key }) => (
                               <Link
                                 key={type}
                                 to={`/orders/${o.id}/document?type=${type}`}
@@ -381,14 +394,14 @@ export default function MyOrders() {
                                 rel="noopener noreferrer"
                                 className="text-xs text-secondary hover:underline"
                               >
-                                {docLabel}
+                                {t(key)}
                               </Link>
                             ))}
                           </div>
                         </div>
                       </>
                     ) : (
-                      <p className="text-ink/40">Loading items...</p>
+                      <p className="text-ink/40">{t('mo_loading_items')}</p>
                     )}
                   </div>
                 )}

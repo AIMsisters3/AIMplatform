@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Lock, Mail, User, AtSign, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useLanguage } from '../context/LanguageContext.jsx';
 import api from '../api/axios.js';
 import heroBg from '../assets/bg.png';
 import logo from '../assets/lg.png';
@@ -40,6 +41,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [forgotSent, setForgotSent] = useState(false);
   const { login, loginWithGoogle } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const googleButtonRef = useRef(null);
 
@@ -65,7 +67,7 @@ export default function Login() {
         await login(form.email, form.password);
       } else {
         if (form.password !== form.confirmPassword) {
-          setError('Passwords do not match.');
+          setError(t('login_passwords_no_match'));
           return;
         }
         await api.post('/auth/register', form);
@@ -81,7 +83,7 @@ export default function Login() {
       if (mode === 'register' && err.response?.status === 409 && /email/i.test(err.response?.data?.message || '')) {
         setEmailTaken(true);
       }
-      setError(err.response?.data?.message || 'Something went wrong. Please try again.');
+      setError(err.response?.data?.message || t('generic_error_retry'));
     } finally {
       setLoading(false);
     }
@@ -104,7 +106,7 @@ export default function Login() {
         await loginWithGoogle(response.credential);
         navigate('/');
       } catch (err) {
-        setError(err.response?.data?.message || 'Google sign-in failed. Please try again.');
+        setError(err.response?.data?.message || t('login_google_failed'));
       } finally {
         setLoading(false);
       }
@@ -215,26 +217,28 @@ export default function Login() {
               </div>
               <motion.h2 variants={fadeUp} className="text-3xl font-display font-bold text-white leading-tight mb-3">
                 {mode === 'register' ? (
-                  <>Join <span className="text-accent">AIMsisters</span></>
+                  <>{t('login_join')} <span className="text-accent">AIMsisters</span></>
                 ) : (
-                  <>We <span className="text-accent">Welcome</span> You</>
+                  <>{t('login_welcome_prefix')} <span className="text-accent">{t('login_welcome_highlight')}</span> {t('login_welcome_suffix')}</>
                 )}
               </motion.h2>
               <motion.p variants={fadeUp} className="text-white/70 text-sm max-w-xs">
                 {mode === 'register'
-                  ? 'Create an account to start your journey with us.'
+                  ? t('login_register_subtitle')
                   : mode === 'forgot'
-                  ? "We'll help you get back into your account."
-                  : 'Sign in to continue your journey with us.'}
+                  ? t('login_forgot_subtitle')
+                  : t('login_signin_subtitle')}
               </motion.p>
             </motion.div>
 
+            {/* Direct Bible verse quotation (Mark 16:15) - never auto-
+                translated, see Home.jsx's own note on this same verse. */}
             <motion.div variants={fadeUp} className="relative z-10">
               <blockquote className="italic text-white/70 text-sm border-l-2 border-accent/60 pl-4">
-                "Go ye into all the world, and preach the gospel to every creature."
+                {t('verse_mark_16_15')}
                 <footer className="not-italic text-accent font-semibold text-xs mt-1">— Mark 16:15</footer>
               </blockquote>
-              <p className="text-xs text-white/40 mt-6">AIMsisters &middot; Christ is all in all</p>
+              <p className="text-xs text-white/40 mt-6">AIMsisters &middot; {t('nav_tagline')}</p>
             </motion.div>
           </motion.div>
 
@@ -246,27 +250,27 @@ export default function Login() {
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-display font-bold text-white text-center md:text-left mb-1">
-              {mode === 'login' ? 'Sign In' : mode === 'register' ? 'Create an Account' : 'Reset Password'}
+              {mode === 'login' ? t('login_sign_in') : mode === 'register' ? t('login_create_account') : t('login_reset_password')}
             </h1>
             <p className="text-white/60 text-sm text-center md:text-left mb-7">
               {mode === 'login'
-                ? 'Sign in to continue your journey with us.'
+                ? t('login_signin_subtitle')
                 : mode === 'register'
-                ? 'Join the AIMsisters community.'
-                : "Enter your email and we'll send you a reset link."}
+                ? t('login_join_community')
+                : t('login_forgot_instructions')}
             </p>
 
             {mode === 'forgot' && forgotSent ? (
               <div className="text-center space-y-5">
                 <p className="text-white/80 text-sm leading-relaxed">
-                  If an account exists for <span className="text-white font-semibold">{form.email}</span>,
-                  we've sent a password reset link to it. Check your inbox (and spam folder).
+                  {t('login_reset_sent_prefix')} <span className="text-white font-semibold">{form.email}</span>,
+                  {' '}{t('login_reset_sent_suffix')}
                 </p>
                 <button
                   onClick={() => switchMode('login')}
                   className="text-accent font-semibold hover:text-white transition text-sm"
                 >
-                  Back to Sign In
+                  {t('login_back_to_signin')}
                 </button>
               </div>
             ) : (
@@ -277,7 +281,7 @@ export default function Login() {
                       <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50" />
                       <input
                         required
-                        placeholder="Full name"
+                        placeholder={t('login_full_name')}
                         value={form.name}
                         onChange={(e) => setForm({ ...form, name: e.target.value })}
                         className="w-full pl-11 pr-4 py-3 rounded-full bg-white/10 border border-white/20 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-accent transition"
@@ -287,11 +291,11 @@ export default function Login() {
                       <AtSign className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50" />
                       <input
                         required
-                        placeholder="Username"
+                        placeholder={t('login_username')}
                         value={form.username}
                         onChange={(e) => setForm({ ...form, username: e.target.value.toLowerCase() })}
                         pattern="[a-z][a-z0-9_]{2,29}"
-                        title="3-30 characters, start with a letter, letters/numbers/underscores only"
+                        title={t('login_username_rules')}
                         className="w-full pl-11 pr-4 py-3 rounded-full bg-white/10 border border-white/20 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-accent transition"
                       />
                     </div>
@@ -312,7 +316,7 @@ export default function Login() {
                   <input
                     required
                     type={mode === 'login' ? 'text' : 'email'}
-                    placeholder={mode === 'login' ? 'Email or Username' : 'Email address'}
+                    placeholder={mode === 'login' ? t('login_email_or_username') : t('login_email_address')}
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                     className="w-full pl-11 pr-4 py-3 rounded-full bg-white/10 border border-white/20 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-accent transition"
@@ -324,7 +328,7 @@ export default function Login() {
                     <input
                       required
                       type={showPassword ? 'text' : 'password'}
-                      placeholder="Password"
+                      placeholder={t('login_password')}
                       value={form.password}
                       onChange={(e) => setForm({ ...form, password: e.target.value })}
                       className="w-full pl-11 pr-11 py-3 rounded-full bg-white/10 border border-white/20 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-accent transition"
@@ -333,7 +337,7 @@ export default function Login() {
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
                       className="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 hover:text-white transition"
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      aria-label={showPassword ? t('login_hide_password') : t('login_show_password')}
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -345,7 +349,7 @@ export default function Login() {
                     <input
                       required
                       type={showPassword ? 'text' : 'password'}
-                      placeholder="Confirm password"
+                      placeholder={t('login_confirm_password')}
                       value={form.confirmPassword}
                       onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
                       className="w-full pl-11 pr-4 py-3 rounded-full bg-white/10 border border-white/20 text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-accent transition"
@@ -359,7 +363,7 @@ export default function Login() {
                       onClick={() => switchMode('forgot')}
                       className="text-xs text-white/60 hover:text-accent transition"
                     >
-                      Forgot password?
+                      {t('login_forgot_password')}
                     </button>
                   </div>
                 )}
@@ -373,7 +377,7 @@ export default function Login() {
                         onClick={() => { setForm((f) => ({ ...f, password: '', confirmPassword: '' })); switchMode('forgot'); }}
                         className="underline text-rose-200 hover:text-white transition"
                       >
-                        Forgot your password?
+                        {t('login_forgot_password')}
                       </button>
                     )}
                   </p>
@@ -384,12 +388,12 @@ export default function Login() {
                   className="w-full py-3 rounded-full bg-brand-gradient text-white font-semibold shadow-glass hover:opacity-90 transition disabled:opacity-60"
                 >
                   {loading
-                    ? 'Please wait...'
+                    ? t('login_please_wait')
                     : mode === 'login'
-                    ? 'Login'
+                    ? t('login_login_btn')
                     : mode === 'register'
-                    ? 'Create Account'
-                    : 'Send Reset Link'}
+                    ? t('login_create_account_btn')
+                    : t('login_send_reset_link')}
                 </button>
               </form>
             )}
@@ -405,7 +409,7 @@ export default function Login() {
               <>
                 <div className="flex items-center gap-3 mt-6 mb-5">
                   <div className="flex-1 h-px bg-white/15" />
-                  <span className="text-xs text-white/40 font-medium">OR CONTINUE WITH GOOGLE</span>
+                  <span className="text-xs text-white/40 font-medium">{t('login_or_google')}</span>
                   <div className="flex-1 h-px bg-white/15" />
                 </div>
                 <div className="flex justify-center">
@@ -417,16 +421,16 @@ export default function Login() {
             <p className="text-center text-sm text-white/60 mt-6">
               {mode === 'forgot' ? (
                 <button onClick={() => switchMode('login')} className="text-accent font-semibold hover:text-white transition">
-                  Back to Sign In
+                  {t('login_back_to_signin')}
                 </button>
               ) : (
                 <>
-                  {mode === 'login' ? "Don't have an account?" : 'Already have an account?'}{' '}
+                  {mode === 'login' ? t('login_no_account') : t('login_have_account')}{' '}
                   <button
                     onClick={() => switchMode(mode === 'login' ? 'register' : 'login')}
                     className="text-accent font-semibold hover:text-white transition"
                   >
-                    {mode === 'login' ? 'Sign up' : 'Sign in'}
+                    {mode === 'login' ? t('login_sign_up') : t('login_sign_in_link')}
                   </button>
                 </>
               )}

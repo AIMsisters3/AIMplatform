@@ -23,10 +23,10 @@ import logo from '../assets/lg.png';
 // — matched here by name so each gets its own icon/color rather than
 // the generic fallback.
 const CATEGORY_META = {
-  'Dress Reform':      { icon: Shirt, tagline: 'Modesty & Godly Life', bg: 'bg-orange-100', text: 'text-orange-600' },
-  'Health Reform':     { icon: HeartPulse, tagline: 'Wellness & Godly Living', bg: 'bg-emerald-100', text: 'text-emerald-600' },
-  'Spiritual Reform':  { icon: Sparkles, tagline: 'Renewal in Christ', bg: 'bg-purple-100', text: 'text-purple-600' },
-  'Prophecy':          { icon: ScrollText, tagline: 'Bible Wisdom for Today', bg: 'bg-rose-100', text: 'text-rose-600' },
+  'Dress Reform':      { icon: Shirt, bg: 'bg-orange-100', text: 'text-orange-600' },
+  'Health Reform':     { icon: HeartPulse, bg: 'bg-emerald-100', text: 'text-emerald-600' },
+  'Spiritual Reform':  { icon: Sparkles, bg: 'bg-purple-100', text: 'text-purple-600' },
+  'Prophecy':          { icon: ScrollText, bg: 'bg-rose-100', text: 'text-rose-600' },
 };
 
 const CATEGORY_ORDER = ['Dress Reform', 'Health Reform', 'Spiritual Reform', 'Prophecy'];
@@ -72,7 +72,8 @@ function useIsMobile(breakpointPx = 640) {
   return isMobile;
 }
 
-function LogoSpinner({ label = 'Loading...' }) {
+function LogoSpinner({ label }) {
+  const { t } = useLanguage();
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-16">
       <img
@@ -81,7 +82,7 @@ function LogoSpinner({ label = 'Loading...' }) {
         className="w-20 h-20 rounded-full object-cover shadow-glass animate-spin"
         style={{ animationDuration: '1.1s' }}
       />
-      <p className="text-xs text-ink/40 font-medium">{label}</p>
+      <p className="text-xs text-ink/40 font-medium">{label || t('generic_loading')}</p>
     </div>
   );
 }
@@ -100,7 +101,7 @@ function sortCategories(categories) {
 }
 
 const KIND_ICON = { video: PlayCircle, pdf: FileText, audio: Headphones };
-const KIND_LABEL = { video: 'Watch', pdf: 'Read', audio: 'Listen', article: 'Read' };
+const KIND_LABEL_KEY = { video: 'kind_watch', pdf: 'kind_read', audio: 'kind_listen', article: 'kind_read' };
 
 // "Browse by Type" chips — per spec, the only content types displayed
 // and used for filtering on this page are Video, Poster, and Audio.
@@ -110,10 +111,10 @@ const KIND_LABEL = { video: 'Watch', pdf: 'Read', audio: 'Listen', article: 'Rea
 // own dedicated filter chip; clicking an already-active chip clears it,
 // same as before, so no separate "All" option is needed.
 const TYPE_FILTERS = [
-  { value: '', label: 'All', icon: LayoutGrid },
-  { value: 'video', label: 'Video', icon: PlayCircle },
-  { value: 'image', label: 'Poster', icon: ImageIcon },
-  { value: 'audio,music', label: 'Audio', icon: Headphones },
+  { value: '', labelKey: 'content_type_all', icon: LayoutGrid },
+  { value: 'video', labelKey: 'content_type_video', icon: PlayCircle },
+  { value: 'image', labelKey: 'content_type_poster', icon: ImageIcon },
+  { value: 'audio,music', labelKey: 'content_type_audio', icon: Headphones },
 ];
 
 const fadeUp = {
@@ -128,6 +129,7 @@ const staggerContainer = {
 const dateVal = (d) => (d ? new Date(d).getTime() : 0);
 
 function FeaturedCard({ item, onClick }) {
+  const { t } = useLanguage();
   const kind = getItemKind(item);
   const KindIcon = KIND_ICON[kind] || FileText;
   const [thumbnailBroken, setThumbnailBroken] = useState(false);
@@ -160,7 +162,7 @@ function FeaturedCard({ item, onClick }) {
             underneath it. */}
         <span className="absolute top-2 right-2 flex items-center gap-1 pl-1.5 pr-2.5 py-1 rounded-full bg-brand-gradient shadow-glass text-white text-[11px] font-semibold">
           <KindIcon className="w-3 h-3" />
-          {KIND_LABEL[kind] || 'View'}
+          {KIND_LABEL_KEY[kind] ? t(KIND_LABEL_KEY[kind]) : t('kind_view')}
         </span>
         {duration && (
           <span className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/75 text-white text-[11px] font-semibold tabular-nums">
@@ -237,7 +239,7 @@ function PopularItem({ item, rank, onClick }) {
 
 export default function Content() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
 
   const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState('');
@@ -437,12 +439,12 @@ export default function Content() {
           <PlayCircle className="w-5 h-5 sm:w-6 sm:h-6 lg:w-9 lg:h-9 text-white" />
         </span>
         <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-7xl font-display font-extrabold text-white leading-none tracking-tight break-words">
-          Content
+          {t('nav_content')}
         </h1>
       </div>
 
       <p className="font-display italic text-sm sm:text-base md:text-lg lg:text-2xl font-semibold text-white/90">
-        Watch, learn, be inspired. All in one place!
+        {t('content_hero_tagline')}
       </p>
 
       {/* "Now showing" caption for the reel - its own AnimatePresence so
@@ -461,7 +463,7 @@ export default function Content() {
             className="mt-4 lg:mt-7 flex items-center gap-2 text-left"
           >
             <span className="shrink-0 px-2 py-0.5 lg:px-3 lg:py-1.5 rounded-full bg-white/20 text-white text-[10px] lg:text-sm font-bold uppercase tracking-wide">
-              Now Showing
+              {t('content_now_showing')}
             </span>
             <span className="text-white/90 text-sm lg:text-lg font-medium line-clamp-1">{activeHeroVideo.title}</span>
           </motion.button>
@@ -498,13 +500,13 @@ export default function Content() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onBlur={() => { if (!search) setMobileSearchOpen(false); }}
-            placeholder="Search content..."
+            placeholder={t('content_search_placeholder')}
             className="w-full pl-11 pr-11 py-3 rounded-full border-0 bg-white shadow-glass focus:outline-none focus:ring-2 focus:ring-secondary text-sm"
           />
           <button
             type="button"
             onClick={() => { setSearch(''); setMobileSearchOpen(false); }}
-            aria-label="Close search"
+            aria-label={t('content_close_search')}
             className="absolute right-1.5 top-1.5 bottom-1.5 w-8 rounded-full bg-surface flex items-center justify-center text-ink/50"
           >
             <X className="w-4 h-4" />
@@ -518,7 +520,7 @@ export default function Content() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={() => setMobileSearchOpen(true)}
-          aria-label="Open search"
+          aria-label={t('content_open_search')}
           className="w-11 h-11 rounded-full bg-white shadow-glass flex items-center justify-center text-secondary shrink-0"
         >
           <Search className="w-5 h-5" />
@@ -538,7 +540,7 @@ export default function Content() {
     transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
     className="hidden lg:flex absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex-col items-center gap-1 text-white/80 pointer-events-none"
   >
-    <span className="text-xs font-semibold uppercase tracking-wide">Scroll</span>
+    <span className="text-xs font-semibold uppercase tracking-wide">{t('content_scroll')}</span>
     <ChevronDown className="w-5 h-5" />
   </motion.div>
 </section>
@@ -558,19 +560,19 @@ export default function Content() {
           <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
             {categoryId !== '' && (
               <div className="flex gap-2 order-2 lg:order-1">
-                {TYPE_FILTERS.map((t) => {
-                  const active = mediaType === t.value;
+                {TYPE_FILTERS.map((filter) => {
+                  const active = mediaType === filter.value;
                   return (
                     <button
-                      key={t.label}
-                      onClick={() => setMediaType(active ? '' : t.value)}
-                      aria-label={t.label}
-                      title={t.label}
+                      key={filter.labelKey}
+                      onClick={() => setMediaType(active ? '' : filter.value)}
+                      aria-label={t(filter.labelKey)}
+                      title={t(filter.labelKey)}
                       className={`shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition ${
                         active ? 'bg-brand-gradient text-white shadow-glass' : 'bg-white text-ink/70 border border-ink/10 hover:border-secondary/40'
                       }`}
                     >
-                      <t.icon className="w-4 h-4" />
+                      <filter.icon className="w-4 h-4" />
                     </button>
                   );
                 })}
@@ -578,7 +580,7 @@ export default function Content() {
             )}
 
             <div className="flex-1 lg:max-w-md order-1 lg:order-2">
-              <h2 className="text-lg font-display font-bold text-ink mb-4">Browse by Category</h2>
+              <h2 className="text-lg font-display font-bold text-ink mb-4">{t('content_browse_by_category')}</h2>
               {/* One row always, even on bigger screens - no wrapping into
                   a second row. ScrollHintRow shows a small fading arrow
                   at the right edge whenever there's more to scroll to,
@@ -591,7 +593,7 @@ export default function Content() {
                     categoryId === '' ? 'bg-brand-gradient text-white shadow-glass' : 'bg-white text-ink/70 border border-ink/10 hover:border-secondary/40'
                   }`}
                 >
-                  <LayoutGrid className="w-3.5 h-3.5" /> All
+                  <LayoutGrid className="w-3.5 h-3.5" /> {t('shop_all')}
                 </button>
                 {(categoryId === '' ? categories : categories.filter((cat) => String(cat.id) === categoryId)).map((cat) => {
                   const meta = CATEGORY_META[cat.name] || fallbackMetaFor(cat);
@@ -616,19 +618,19 @@ export default function Content() {
         </motion.div>
 
         {loading ? (
-          <LogoSpinner label="Loading content..." />
+          <LogoSpinner label={t('content_loading')} />
         ) : items.length === 0 ? (
           <motion.div initial="hidden" animate="visible" variants={fadeUp} className="flex flex-col items-center text-center py-20">
             <div className="w-16 h-16 rounded-full bg-brand-gradient-soft flex items-center justify-center mb-4">
               <Inbox className="w-7 h-7 text-secondary" />
             </div>
-            <h3 className="font-display font-semibold text-lg text-ink mb-1">No content found</h3>
-            <p className="text-ink/50 text-sm mb-5 max-w-xs">Try a different search, category, type, or language.</p>
+            <h3 className="font-display font-semibold text-lg text-ink mb-1">{t('content_no_content')}</h3>
+            <p className="text-ink/50 text-sm mb-5 max-w-xs">{t('content_try_different')}</p>
             <button
               onClick={() => { setSearch(''); setCategoryId(''); setMediaType(''); }}
               className="px-5 py-2.5 rounded-full bg-brand-gradient text-white text-sm font-semibold shadow-glass"
             >
-              Reset filters
+              {t('content_reset_filters')}
             </button>
           </motion.div>
         ) : (
@@ -639,7 +641,7 @@ export default function Content() {
             {!featuredLoading && featuredItems.length > 0 && (
               <div className="mb-10">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-lg font-display font-bold text-ink">Featured Content</h2>
+                  <h2 className="text-lg font-display font-bold text-ink">{t('home_featured_content')}</h2>
                 </div>
                 <motion.div
                   key={`featured-${search}-${categoryId}-${language}-${mediaType}`}
@@ -661,7 +663,7 @@ export default function Content() {
                 (below) never appears at the very top of the page. */}
             <div className="mb-10">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-display font-bold text-ink">Latest Content</h2>
+                <h2 className="text-lg font-display font-bold text-ink">{t('content_latest')}</h2>
               </div>
               <motion.div
                 className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5"
@@ -681,8 +683,8 @@ export default function Content() {
               <div className="mb-10">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h2 className="text-lg font-display font-bold text-ink">Popular This Week</h2>
-                    <p className="text-xs text-ink/45">See what others are watching and enjoying.</p>
+                    <h2 className="text-lg font-display font-bold text-ink">{t('content_popular_week')}</h2>
+                    <p className="text-xs text-ink/45">{t('content_popular_week_subtitle')}</p>
                   </div>
                 </div>
                 <motion.div
@@ -717,14 +719,16 @@ export default function Content() {
                   className="px-6 py-3 rounded-full glass-card font-semibold text-sm disabled:opacity-60 flex items-center gap-2"
                 >
                   {loadingMore && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {loadingMore ? 'Loading...' : 'Load More'}
+                  {loadingMore ? t('generic_loading') : t('generic_load_more')}
                 </button>
               </div>
             )}
           </>
         )}
 
-        {/* Bottom CTA banner */}
+        {/* Bottom CTA banner - direct Bible verse quotation (2 Timothy
+            2:15), never auto-translated; see Home.jsx's note on this
+            same pattern. */}
         <motion.div
           initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}
           className="flex flex-col sm:flex-row items-center gap-4 justify-between bg-brand-gradient-soft rounded-2xl p-6"
@@ -732,17 +736,17 @@ export default function Content() {
           <div className="flex items-start gap-3">
             <ScrollText className="w-5 h-5 text-secondary shrink-0 mt-0.5" />
             <p className="text-sm text-ink/70 italic max-w-lg">
-              "Study to shew thyself approved unto God, a workman that needeth not to be ashamed, rightly dividing the word of truth."
+              {t('verse_2_timothy_2_15')}
               <span className="block not-italic font-semibold text-ink/60 mt-1">2 Timothy 2:15</span>
             </p>
           </div>
           <div className="text-center sm:text-right shrink-0">
-            <p className="text-xs text-ink/50 mb-2">Find more encouragement in our Bible Studies and Devotions.</p>
+            <p className="text-xs text-ink/50 mb-2">{t('content_cta_text')}</p>
             <Link
               to="/devotions"
               className="inline-block px-6 py-2.5 rounded-full bg-brand-gradient text-white text-sm font-semibold shadow-glass hover:opacity-90 transition"
             >
-              Go to Devotions
+              {t('content_cta_button')}
             </Link>
           </div>
         </motion.div>

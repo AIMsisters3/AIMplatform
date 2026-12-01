@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { Bookmark, BookmarkCheck, FileText, User, Calendar, CheckCircle2, Trash2, Pencil, NotebookText, Check, Loader2, Heart } from 'lucide-react';
 import api from '../api/axios.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useLanguage } from '../context/LanguageContext.jsx';
 import { getItemKind, getYouTubeEmbed, isLive, wasLive } from '../utils/mediaKind.js';
 import CommentsSection from '../Components/CommentsSection.jsx';
 import ShareButton from '../Components/ShareButton.jsx';
@@ -18,15 +19,15 @@ function autoGrow(el) {
   el.style.height = `${el.scrollHeight}px`;
 }
 
-// Narrowed (migration 038) to exactly Audio/PDF/Poster - Video and
-// Article are no longer valid Bible Study formats at all.
-const FORMAT_LABELS = {
-  audio: 'Audio', pdf: 'PDF', image: 'Poster',
-};
-
 export default function BibleStudyDetail() {
   const { slugOrId } = useParams();
   const { user } = useAuth();
+  const { t } = useLanguage();
+  // Narrowed (migration 038) to exactly Audio/PDF/Poster - Video and
+  // Article are no longer valid Bible Study formats at all.
+  const FORMAT_LABELS = {
+    audio: t('bible_studies_format_audio'), pdf: t('bible_studies_format_pdf'), image: t('bible_studies_format_poster'),
+  };
 
   const [item, setItem] = useState(null);
   const [progress, setProgress] = useState(null);
@@ -169,13 +170,13 @@ export default function BibleStudyDetail() {
   }
 
   async function deleteNote(id) {
-    if (!confirm('Delete this note?')) return;
+    if (!confirm(t('bible_study_delete_note_confirm'))) return;
     await api.delete(`/notes/${id}`);
     setNotes((prev) => prev.filter((n) => n.id !== id));
   }
 
-  if (loading) return <div className="max-w-4xl mx-auto px-6 py-24 text-ink/50">Loading study...</div>;
-  if (!item) return <div className="max-w-4xl mx-auto px-6 py-24 text-ink/50">Bible study not found. <Link to="/bible-studies" className="text-secondary font-semibold">Back to Bible Studies</Link></div>;
+  if (loading) return <div className="max-w-4xl mx-auto px-6 py-24 text-ink/50">{t('bible_study_detail_loading')}</div>;
+  if (!item) return <div className="max-w-4xl mx-auto px-6 py-24 text-ink/50">{t('bible_study_detail_not_found')} <Link to="/bible-studies" className="text-secondary font-semibold">{t('series_detail_back_bible_studies')}</Link></div>;
 
   const kind = getItemKind(item);
   const youtubeSrc = kind === 'video' ? getYouTubeEmbed(item.media_url) : null;
@@ -187,19 +188,19 @@ export default function BibleStudyDetail() {
   return (
     <>
     <div className="max-w-4xl mx-auto px-6 py-12">
-      <Link to="/bible-studies" className="text-sm text-secondary font-semibold mb-6 inline-block">← Back to Bible Studies</Link>
+      <Link to="/bible-studies" className="text-sm text-secondary font-semibold mb-6 inline-block">← {t('series_detail_back_bible_studies')}</Link>
 
       <div className="glass-card overflow-hidden mb-8">
         {kind === 'video' && youtubeSrc && (
           <div className="relative aspect-video w-full bg-ink">
             {live && (
               <span className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-red-500 text-white text-[10px] font-bold tracking-wide flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" /> LIVE NOW
+                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" /> {t('badge_live_now')}
               </span>
             )}
             {!live && wasLive(item) && (
               <span className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-ink/70 text-white text-[10px] font-bold tracking-wide">
-                WAS LIVE
+                {t('badge_was_live')}
               </span>
             )}
             <iframe src={youtubeSrc} title={item.title} className="w-full h-full" allow="accelerate-compute; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
@@ -208,10 +209,10 @@ export default function BibleStudyDetail() {
         {kind === 'video' && !youtubeSrc && live && item.media_url && (
           <div className="w-full bg-ink py-10 flex flex-col items-center gap-3">
             <span className="px-2.5 py-1 rounded-full bg-red-500 text-white text-[10px] font-bold tracking-wide flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" /> LIVE NOW
+              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" /> {t('badge_live_now')}
             </span>
             <a href={item.media_url} target="_blank" rel="noopener noreferrer" className="px-6 py-2.5 rounded-full bg-brand-gradient text-white font-semibold shadow-glass hover:opacity-90 transition">
-              Watch the Live Stream
+              {t('bible_study_watch_live_stream')}
             </a>
           </div>
         )}
@@ -219,7 +220,7 @@ export default function BibleStudyDetail() {
           <div className="relative">
             {wasLive(item) && (
               <span className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-ink/70 text-white text-[10px] font-bold tracking-wide">
-                WAS LIVE
+                {t('badge_was_live')}
               </span>
             )}
             <video
@@ -250,7 +251,7 @@ export default function BibleStudyDetail() {
               <button
                 onClick={toggleBookmark}
                 className="w-11 h-11 rounded-full glass-card flex items-center justify-center shrink-0 hover:bg-white transition"
-                aria-label={bookmarked ? 'Remove bookmark' : 'Save for later'}
+                aria-label={bookmarked ? t('bible_study_remove_bookmark') : t('bible_study_save_for_later')}
               >
                 {bookmarked ? <BookmarkCheck className="w-5 h-5 text-secondary" /> : <Bookmark className="w-5 h-5 text-ink/50" />}
               </button>
@@ -276,7 +277,7 @@ export default function BibleStudyDetail() {
                 }`}
               >
                 <Heart className="w-4 h-4" fill={liked ? 'currentColor' : 'none'} />
-                {likesCount > 0 ? likesCount : 'Like'}
+                {likesCount > 0 ? likesCount : t('generic_like')}
               </button>
               <ShareButton item={item} />
               <DownloadButton item={item} />
@@ -298,7 +299,7 @@ export default function BibleStudyDetail() {
           {item.study_guide_url && (
             <a href={item.study_guide_url} target="_blank" rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-brand-gradient text-white font-semibold shadow-glass hover:opacity-90 transition">
-              <FileText className="w-4 h-4" />Download Study Guide
+              <FileText className="w-4 h-4" />{t('bible_study_download_guide')}
             </a>
           )}
         </div>
@@ -307,13 +308,13 @@ export default function BibleStudyDetail() {
       {user && (
         <div className="glass-card p-6 mb-8">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-display font-semibold">Your Progress</h3>
+            <h3 className="font-display font-semibold">{t('reading_plan_your_progress')}</h3>
             {progress?.status === 'completed' ? (
               <span className="flex items-center gap-1.5 text-sm font-semibold text-emerald-600">
-                <CheckCircle2 className="w-4 h-4" /> Completed
+                <CheckCircle2 className="w-4 h-4" /> {t('bible_study_completed')}
               </span>
             ) : (
-              <button onClick={markComplete} className="text-sm font-semibold text-secondary">Mark as Complete</button>
+              <button onClick={markComplete} className="text-sm font-semibold text-secondary">{t('bible_study_mark_complete')}</button>
             )}
           </div>
           <div className="h-2 rounded-full bg-ink/10 overflow-hidden">
@@ -322,36 +323,36 @@ export default function BibleStudyDetail() {
               style={{ width: `${progress?.progress_percent ?? 0}%` }}
             />
           </div>
-          <p className="text-xs text-ink/40 mt-2">{progress?.progress_percent ?? 0}% complete</p>
+          <p className="text-xs text-ink/40 mt-2">{t('bible_study_percent_complete').replace('{pct}', progress?.progress_percent ?? 0)}</p>
         </div>
       )}
 
       {user && (
         <div className="glass-card p-6 mb-8">
-          <h3 className="font-display font-semibold mb-4">My Notes <span className="text-ink/40 font-normal">(private — only you can see these)</span></h3>
+          <h3 className="font-display font-semibold mb-4">{t('bible_study_my_notes')} <span className="text-ink/40 font-normal">{t('bible_study_notes_private')}</span></h3>
           <form onSubmit={addNote} className="space-y-2 mb-5">
             <input
               value={noteTitle}
               onChange={(e) => setNoteTitle(e.target.value)}
-              placeholder="Note title (optional)"
+              placeholder={t('bible_study_note_title_placeholder')}
               className="w-full px-4 py-2 rounded-full border border-ink/10 text-sm focus:outline-none focus:ring-2 focus:ring-secondary"
             />
             <textarea
               value={noteText}
               onChange={(e) => { setNoteText(e.target.value); autoGrow(e.target); }}
-              placeholder="Write a note on this study..."
+              placeholder={t('bible_study_note_body_placeholder')}
               rows={2}
               className="w-full px-4 py-2.5 rounded-2xl border border-ink/10 focus:outline-none focus:ring-2 focus:ring-secondary resize-none overflow-hidden"
             />
             <div className="flex justify-end">
               <button className="px-5 py-2.5 rounded-full bg-brand-gradient text-white text-sm font-semibold shadow-glass hover:opacity-90 transition">
-                Add Note
+                {t('bible_study_add_note')}
               </button>
             </div>
           </form>
 
           {notes.length === 0 ? (
-            <p className="text-sm text-ink/40">No notes yet — jot down what stands out to you as you study.</p>
+            <p className="text-sm text-ink/40">{t('bible_study_no_notes')}</p>
           ) : (
             <ul className="space-y-3">
               {notes.map((n) => (
@@ -361,7 +362,7 @@ export default function BibleStudyDetail() {
                       <input
                         value={editingTitle}
                         onChange={(e) => { setEditingTitle(e.target.value); queueAutosave(n.id, e.target.value, editingText); }}
-                        placeholder="Note title (optional)"
+                        placeholder={t('bible_study_note_title_placeholder')}
                         className="w-full px-3 py-1.5 rounded-full border border-ink/10 text-sm focus:outline-none focus:ring-2 focus:ring-secondary"
                       />
                       <textarea
@@ -373,12 +374,12 @@ export default function BibleStudyDetail() {
                       />
                       <div className="flex items-center justify-between">
                         <span className="flex items-center gap-1.5 text-xs text-ink/40">
-                          {saveStatus === 'saving' && <><Loader2 className="w-3 h-3 animate-spin" /> Saving...</>}
-                          {saveStatus === 'saved' && <><Check className="w-3 h-3 text-emerald-500" /> Saved</>}
+                          {saveStatus === 'saving' && <><Loader2 className="w-3 h-3 animate-spin" /> {t('reading_plan_saving')}</>}
+                          {saveStatus === 'saved' && <><Check className="w-3 h-3 text-emerald-500" /> {t('generic_saved')}</>}
                         </span>
                         <div className="flex items-center gap-3">
-                          <button onClick={() => persistNoteEdit(n.id, editingTitle, editingText)} className="text-xs font-semibold text-secondary">Save</button>
-                          <button onClick={finishEditingNote} className="text-xs font-semibold text-ink/40">Done</button>
+                          <button onClick={() => persistNoteEdit(n.id, editingTitle, editingText)} className="text-xs font-semibold text-secondary">{t('generic_save')}</button>
+                          <button onClick={finishEditingNote} className="text-xs font-semibold text-ink/40">{t('generic_done')}</button>
                         </div>
                       </div>
                     </div>
@@ -389,13 +390,13 @@ export default function BibleStudyDetail() {
                         <p className="text-sm text-ink/80 line-clamp-3">{n.body}</p>
                       </Link>
                       <div className="flex items-center gap-2 shrink-0">
-                        <Link to={`/notes/${n.id}`} aria-label="Open notebook view">
+                        <Link to={`/notes/${n.id}`} aria-label={t('bible_study_open_notebook')}>
                           <NotebookText className="w-3.5 h-3.5 text-ink/40 hover:text-secondary" />
                         </Link>
-                        <button onClick={() => startEditingNote(n)} aria-label="Edit note">
+                        <button onClick={() => startEditingNote(n)} aria-label={t('bible_study_edit_note')}>
                           <Pencil className="w-3.5 h-3.5 text-ink/40 hover:text-secondary" />
                         </button>
-                        <button onClick={() => deleteNote(n.id)} aria-label="Delete note">
+                        <button onClick={() => deleteNote(n.id)} aria-label={t('bible_study_delete_note')}>
                           <Trash2 className="w-3.5 h-3.5 text-ink/40 hover:text-red-500" />
                         </button>
                       </div>

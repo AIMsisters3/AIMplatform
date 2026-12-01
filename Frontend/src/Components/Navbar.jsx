@@ -198,7 +198,7 @@ function AccountMenu({ t, compact = false }) {
       <button
         onClick={() => setOpen((v) => !v)}
         className={`${compact ? 'w-9 h-9' : 'w-10 h-10'} rounded-full bg-brand-gradient text-white flex items-center justify-center font-display font-semibold shadow-glass`}
-        aria-label="Account menu"
+        aria-label={t('nav_account_menu')}
         aria-haspopup="true"
         aria-expanded={open}
       >
@@ -210,7 +210,7 @@ function AccountMenu({ t, compact = false }) {
         // a fully interactive menu stuck open over the page).
         <motion.div
           role="menu"
-          aria-label="Account menu"
+          aria-label={t('nav_account_menu')}
           initial={{ opacity: 0, y: -8, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.15 }}
@@ -299,7 +299,7 @@ function SearchBox({ t }) {
 // unrelated to this: that filter labels a piece of CONTENT's language,
 // this switches the app's own interface language). Two languages today,
 // so a simple click-to-toggle list is clearer than a wider dropdown.
-function LanguageSwitcher({ language, setLanguage }) {
+function LanguageSwitcher({ language, setLanguage, t }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const current = LANGUAGE_OPTIONS.find((l) => l.code === language) || LANGUAGE_OPTIONS[0];
@@ -317,7 +317,7 @@ function LanguageSwitcher({ language, setLanguage }) {
       <button
         onClick={() => setOpen((v) => !v)}
         className="flex items-center gap-1.5 px-2.5 h-10 rounded-full text-ink/70 hover:bg-white hover:shadow-glass transition"
-        aria-label="Change language"
+        aria-label={t('nav_change_language')}
         aria-haspopup="true"
         aria-expanded={open}
       >
@@ -452,7 +452,7 @@ export default function Navbar() {
               <span className="text-ink font-semibold">sisters</span>
             </span>
             <span className="hidden sm:block text-[11px] font-medium tracking-wide text-ink/45 mt-1">
-              Christ is all in all
+              {t('nav_tagline')}
             </span>
           </div>
         </Link>
@@ -500,7 +500,7 @@ export default function Navbar() {
         <div className="hidden lg:flex items-center gap-2 shrink-0">
           <LiveIndicator items={liveItems} />
           <SearchBox t={t} />
-          <LanguageSwitcher language={language} setLanguage={setLanguage} />
+          <LanguageSwitcher language={language} setLanguage={setLanguage} t={t} />
           {user && <NotificationsBell />}
           <Link to="/cart" className="relative w-10 h-10 rounded-full flex items-center justify-center text-ink/70 hover:bg-white hover:shadow-glass transition" aria-label={t('nav_cart')}>
             <ShoppingCart className="w-5 h-5" />
@@ -528,7 +528,7 @@ export default function Navbar() {
           <button
             className="relative w-9 h-9 flex items-center justify-center rounded-lg text-ink shrink-0"
             onClick={() => setOpen((v) => !v)}
-            aria-label="Toggle menu"
+            aria-label={t('nav_toggle_menu')}
             aria-haspopup="true"
             aria-expanded={open}
             aria-controls="mobile-nav-menu"
@@ -590,8 +590,8 @@ export default function Navbar() {
               <MobileGroup label={t('nav_about')} links={ABOUT_LINKS} currentPath={location.pathname} onNavigate={() => setOpen(false)} t={t} />
 
               <div className="flex items-center justify-between mt-3 pt-3 border-t border-ink/10">
-                <span className="text-xs font-semibold text-ink/50">Language</span>
-                <LanguageSwitcher language={language} setLanguage={setLanguage} />
+                <span className="text-xs font-semibold text-ink/50">{t('nav_language_label')}</span>
+                <LanguageSwitcher language={language} setLanguage={setLanguage} t={t} />
               </div>
 
               <div className="flex items-center gap-3 mt-3 pt-3 border-t border-ink/10">
