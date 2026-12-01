@@ -91,7 +91,7 @@ export default function About() {
       <div className="max-w-5xl mx-auto px-6 py-14">
         {/* Our Story + Mission/Vision */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-16">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
+          <motion.div initial="hidden" animate="visible" variants={fadeUp}>
             <h2 className="font-display font-bold text-2xl mb-4">Our Story</h2>
             <div className="space-y-4 text-ink/70 leading-relaxed">
               <p>
@@ -109,7 +109,7 @@ export default function About() {
             </div>
           </motion.div>
 
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger} className="space-y-5">
+          <motion.div initial="hidden" animate="visible" variants={stagger} className="space-y-5">
             <motion.div variants={fadeUp} className="glass-card p-6">
               <div className="w-11 h-11 rounded-xl2 bg-brand-gradient-soft flex items-center justify-center mb-3">
                 <Target className="w-5 h-5 text-secondary" />
@@ -130,13 +130,13 @@ export default function About() {
         {/* Our Core Values */}
         <div className="mb-16">
           <motion.h2
-            initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}
+            initial="hidden" animate="visible" variants={fadeUp}
             className="font-display font-bold text-2xl text-center mb-8"
           >
             Our Core Values
           </motion.h2>
           <motion.div
-            initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.1 }} variants={stagger}
+            initial="hidden" animate="visible" variants={stagger}
             className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-4"
           >
             {CORE_VALUES.map((v) => (
@@ -153,7 +153,7 @@ export default function About() {
 
         {/* Everything we do is for one purpose */}
         <motion.div
-          initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}
+          initial="hidden" animate="visible" variants={fadeUp}
           className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-[#3a2a6e] to-secondary p-8 sm:p-12 text-center"
         >
           <div className="absolute inset-0 pattern-stars pointer-events-none" />
