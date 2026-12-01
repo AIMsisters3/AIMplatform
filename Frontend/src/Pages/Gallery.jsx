@@ -12,12 +12,12 @@ export default function Gallery() {
   const { items, loading, loadingMore, hasMore, loadMore } = usePaginatedList('/gallery', {}, 40);
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-14">
+    <div className="px-4 sm:px-6 lg:px-8 py-14">
       <h1 className="text-3xl font-bold mb-2">Gallery</h1>
       <p className="text-ink/60 mb-8">Moments captured from ministry events, services, and outreach.</p>
 
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="aspect-square rounded-xl2 bg-brand-gradient-soft animate-pulse" />
           ))}
@@ -26,7 +26,7 @@ export default function Gallery() {
         <p className="text-ink/50">No gallery photos published yet. Check back soon.</p>
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
             {items.map((item) => (
               <button
                 key={item.id}

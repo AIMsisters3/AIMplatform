@@ -84,7 +84,7 @@ export default function Devotions() {
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-6 py-10">
+      <div className="px-4 sm:px-6 lg:px-8 py-10">
         <div className="flex flex-wrap items-center gap-2 mb-8">
           {TYPE_FILTERS.map((t) => (
             <button
@@ -112,7 +112,7 @@ export default function Devotions() {
         </div>
 
         {loading ? (
-          <CardGridSkeleton />
+          <CardGridSkeleton count={10} columns="md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" />
         ) : items.length === 0 ? (
           <motion.div initial="hidden" animate="visible" variants={fadeUp} className="flex flex-col items-center text-center py-20">
             <div className="w-16 h-16 rounded-full bg-brand-gradient-soft flex items-center justify-center mb-4">
@@ -139,7 +139,7 @@ export default function Devotions() {
               <>
                 {!isFiltering && <h2 className="font-display font-bold text-lg text-ink mb-4">More Devotions</h2>}
                 <motion.div
-                  className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6"
+                  className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6"
                   initial="hidden" animate="visible" variants={staggerContainer}
                 >
                   {rest.map((item) => (

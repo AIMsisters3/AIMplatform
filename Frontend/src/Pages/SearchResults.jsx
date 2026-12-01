@@ -28,7 +28,7 @@ export default function SearchResults() {
   const totalResults = results.content.length + results.products.length;
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-14">
+    <div className="px-4 sm:px-6 lg:px-8 py-14">
       <h1 className="text-3xl font-bold mb-2">Search Results</h1>
       <p className="text-ink/60 mb-10">
         {q ? <>Showing results for <span className="font-semibold text-ink">"{q}"</span></> : 'Enter a search term to get started.'}
@@ -50,7 +50,7 @@ export default function SearchResults() {
           {results.content.length > 0 && (
             <section>
               <h2 className="font-display font-semibold text-xl mb-5">Content ({results.content.length})</h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
                 {results.content.map((item) => <ContentCard key={`c-${item.id}`} item={item} onClick={() => setActive(item)} />)}
               </div>
             </section>
@@ -59,7 +59,7 @@ export default function SearchResults() {
           {results.products.length > 0 && (
             <section>
               <h2 className="font-display font-semibold text-xl mb-5">Shop ({results.products.length})</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-6">
                 {results.products.map((p) => <ProductCard key={`p-${p.id}`} product={p} />)}
               </div>
             </section>

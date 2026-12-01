@@ -22,7 +22,7 @@ export default function Wishlist() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-14">
+    <div className="px-4 sm:px-6 lg:px-8 py-14">
       <div className="flex items-center gap-3 mb-2">
         <span className="w-10 h-10 rounded-2xl bg-brand-gradient-soft flex items-center justify-center shrink-0">
           <Heart className="w-5 h-5 text-secondary" />
@@ -32,11 +32,11 @@ export default function Wishlist() {
       <p className="text-ink/60 mb-8">Items you've saved for later.</p>
 
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-          {Array.from({ length: 4 }).map((_, i) => (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-4">
+          {Array.from({ length: 12 }).map((_, i) => (
             <div key={i} className="rounded-xl3 overflow-hidden bg-white/70 shadow-glass animate-pulse">
               <div className="aspect-[4/5] bg-ink/10" />
-              <div className="p-4 space-y-2"><div className="h-3 w-2/3 bg-ink/10 rounded-full" /><div className="h-4 w-1/2 bg-ink/10 rounded-full" /></div>
+              <div className="p-2.5 space-y-2"><div className="h-3 w-2/3 bg-ink/10 rounded-full" /><div className="h-4 w-1/2 bg-ink/10 rounded-full" /></div>
             </div>
           ))}
         </div>
@@ -50,7 +50,7 @@ export default function Wishlist() {
           <a href="/shop" className="px-5 py-2.5 rounded-full bg-brand-gradient text-white text-sm font-semibold shadow-glass">Browse the Shop</a>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-4">
           {items.map((p) => <ProductCard key={p.id} product={{ ...p, is_wishlisted: true }} onWishlistChange={handleWishlistChange} />)}
         </div>
       )}

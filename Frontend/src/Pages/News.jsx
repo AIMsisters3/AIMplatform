@@ -104,9 +104,9 @@ export default function News() {
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-6 py-10">
+      <div className="px-4 sm:px-6 lg:px-8 py-10">
         {loading ? (
-          <CardGridSkeleton />
+          <CardGridSkeleton count={10} columns="md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" />
         ) : items.length === 0 ? (
           <div className="flex flex-col items-center text-center py-20">
             <div className="w-16 h-16 rounded-full bg-brand-gradient-soft flex items-center justify-center mb-4">
@@ -129,7 +129,7 @@ export default function News() {
                   <div className="h-px flex-1 bg-ink/10" />
                 </div>
                 <motion.div
-                  className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6"
+                  className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6"
                   initial="hidden"
                   whileInView="visible"
                   viewport={{ once: true, amount: 0.1 }}

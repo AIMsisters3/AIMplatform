@@ -17,7 +17,7 @@ export default function MyBookmarks() {
   }, []);
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-14">
+    <div className="px-4 sm:px-6 lg:px-8 py-14">
       <h1 className="text-3xl font-bold mb-2">My Bookmarks</h1>
       <p className="text-ink/60 mb-10">Everything you've saved for later, in one place.</p>
 
@@ -29,7 +29,7 @@ export default function MyBookmarks() {
           <p className="text-ink/50">Nothing saved yet — tap the bookmark icon on any content to save it here.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
           {items.map((item) => <ContentCard key={item.id} item={item} onClick={() => setActive(item)} />)}
         </div>
       )}

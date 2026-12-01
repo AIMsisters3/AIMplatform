@@ -23,7 +23,7 @@ export default function Series() {
   }, [search]);
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-14">
+    <div className="px-4 sm:px-6 lg:px-8 py-14">
       <div className="flex items-center gap-3 mb-2">
         <span className="w-10 h-10 rounded-2xl bg-brand-gradient-soft flex items-center justify-center shrink-0">
           <Layers className="w-5 h-5 text-secondary" />
@@ -43,7 +43,7 @@ export default function Series() {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="rounded-xl3 overflow-hidden bg-white/70 shadow-glass animate-pulse">
               <div className="h-44 bg-ink/10" />
@@ -63,7 +63,7 @@ export default function Series() {
           <p className="text-ink/50 text-sm max-w-xs">Check back soon for new multi-part stories and studies.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
           {items.map((s) => (
             <Link key={s.id} to={`/series/${s.slug}`} className="glass-card overflow-hidden group hover:-translate-y-1 transition-transform">
               <div className="relative h-44 bg-brand-gradient-soft overflow-hidden">

@@ -65,9 +65,9 @@ export default function Songs() {
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-6 py-10">
+      <div className="px-4 sm:px-6 lg:px-8 py-10">
         {loading ? (
-          <CardGridSkeleton />
+          <CardGridSkeleton count={10} columns="md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" />
         ) : items.length === 0 ? (
           <div className="glass-card p-10 text-center">
             <Music2 className="w-8 h-8 text-ink/25 mx-auto mb-3" />
@@ -75,7 +75,7 @@ export default function Songs() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
               {items.map((item) => (
                 <ContentCard key={item.id} item={item} onClick={() => setActiveItem(item)} />
               ))}

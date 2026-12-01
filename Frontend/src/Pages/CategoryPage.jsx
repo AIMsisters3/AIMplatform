@@ -59,10 +59,10 @@ export default function CategoryPage() {
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-6 py-10">
+      <div className="px-4 sm:px-6 lg:px-8 py-10">
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5">
-            {Array.from({ length: 8 }).map((_, i) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
+            {Array.from({ length: 10 }).map((_, i) => (
               <div key={i} className="rounded-2xl overflow-hidden bg-white/70 shadow-glass animate-pulse h-56" />
             ))}
           </div>
@@ -77,7 +77,7 @@ export default function CategoryPage() {
         ) : (
           <>
             <motion.div
-              className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5"
+              className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5"
               initial="hidden" animate="visible" variants={staggerContainer}
             >
               {items.map((item) => (
