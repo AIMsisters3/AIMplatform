@@ -32,7 +32,7 @@ function LeadStory({ item, onClick }) {
           alt={item.title}
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+          className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
       ) : (
         <div className="absolute inset-0 bg-gradient-to-br from-ink via-[#1B1839] to-accent" />
@@ -129,7 +129,7 @@ export default function News() {
                   <div className="h-px flex-1 bg-ink/10" />
                 </div>
                 <motion.div
-                  className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6"
+                  className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 items-start"
                   initial="hidden"
                   whileInView="visible"
                   viewport={{ once: true, amount: 0.1 }}

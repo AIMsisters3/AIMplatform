@@ -73,17 +73,17 @@ export default function StoriesList() {
             <p className="text-ink/50 font-medium">{items.length === 0 ? 'No stories yet - check back soon!' : 'No stories match your search.'}</p>
           </div>
         ) : (
-          <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" initial="hidden" animate="visible"
+          <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-start" initial="hidden" animate="visible"
             variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.06 } } }}
           >
             {filtered.map((s) => (
               <motion.div key={s.id} variants={{ hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0 } }}>
                 <Link to={`/kids/stories/${s.slug}`} className="group block rounded-[1.75rem] overflow-hidden bg-white shadow-lg hover:-translate-y-1.5 hover:shadow-xl transition-all">
-                  <div className="relative h-40 bg-gradient-to-br from-orange-200 to-amber-300 overflow-hidden">
+                  <div className="relative bg-gradient-to-br from-orange-200 to-amber-300 overflow-hidden">
                     {s.thumbnail ? (
-                      <img src={s.thumbnail} alt="" loading="lazy" className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300" />
+                      <img src={s.thumbnail} alt="" loading="lazy" className="w-full h-auto block group-hover:scale-105 transition-transform duration-300" />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center"><BookHeart className="w-10 h-10 text-white/70" /></div>
+                      <div className="h-40 flex items-center justify-center"><BookHeart className="w-10 h-10 text-white/70" /></div>
                     )}
                     <span className="absolute inset-0 bg-ink/0 group-hover:bg-ink/20 flex items-center justify-center transition-colors">
                       <PlayCircle className="w-10 h-10 text-white opacity-0 group-hover:opacity-100 transition-opacity" />

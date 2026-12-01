@@ -40,18 +40,23 @@ export default function ContentCard({ item, onClick }) {
       onClick={onClick}
       className="glass-card overflow-hidden group cursor-pointer hover:-translate-y-1 transition-transform"
     >
-      <div className="relative h-44 bg-brand-gradient-soft flex items-center justify-center overflow-hidden">
+      <div className="relative bg-brand-gradient-soft overflow-hidden">
         {item.thumbnail && !thumbnailBroken ? (
+          // Height follows the uploaded thumbnail's own shape (no fixed
+          // box) so the whole picture always shows, full width, with no
+          // empty letterboxing around it.
           <img
             src={item.thumbnail}
             alt={item.title}
             loading="lazy"
             decoding="async"
             onError={() => setThumbnailBroken(true)}
-            className="w-full h-full object-contain"
+            className="w-full h-auto block"
           />
         ) : (
-          <span className="text-4xl brand-gradient-text font-display font-bold">AIM</span>
+          <div className="h-44 flex items-center justify-center">
+            <span className="text-4xl brand-gradient-text font-display font-bold">AIM</span>
+          </div>
         )}
 
         {isLive(item) && (

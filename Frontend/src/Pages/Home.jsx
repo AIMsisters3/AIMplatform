@@ -403,7 +403,7 @@ export default function Home() {
             Gallery
           </SectionHeading>
           <motion.div
-            className="grid grid-cols-2 md:grid-cols-4 gap-4"
+            className="grid grid-cols-2 md:grid-cols-4 gap-4 items-start"
             initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }}
             variants={staggerContainer}
           >
@@ -413,9 +413,11 @@ export default function Home() {
                 variants={fadeUp}
                 whileHover={{ scale: 1.04 }}
                 onClick={() => handleOpenItem(item)}
-                className="aspect-square rounded-xl2 overflow-hidden shadow-glass cursor-pointer bg-brand-gradient-soft flex items-center justify-center"
+                className="rounded-xl2 overflow-hidden shadow-glass cursor-pointer bg-brand-gradient-soft"
               >
-                <img src={item.thumbnail || item.media_url} alt={item.title} className="w-full h-full object-contain" />
+                {/* Natural height, not forced into a square - the whole
+                    photo always shows, no cropped or padded edges. */}
+                <img src={item.thumbnail || item.media_url} alt={item.title} className="w-full h-auto block" />
               </motion.div>
             ))}
           </motion.div>

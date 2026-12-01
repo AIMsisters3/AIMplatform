@@ -72,12 +72,12 @@ export default function StoryDetail() {
         {related.length > 0 && (
           <div className="mt-10">
             <h2 className="font-display font-bold text-lg text-ink mb-4">More Stories</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 items-start">
               {related.slice(0, 6).map((s) => (
                 <Link key={s.id} to={`/kids/stories/${s.slug}`} className="group block rounded-2xl overflow-hidden bg-white shadow-md hover:-translate-y-1 transition-transform">
-                  <div className="relative h-24 bg-gradient-to-br from-orange-200 to-amber-300">
-                    {s.thumbnail ? <img src={s.thumbnail} alt="" className="w-full h-full object-contain" /> : (
-                      <div className="w-full h-full flex items-center justify-center"><BookHeart className="w-6 h-6 text-white/70" /></div>
+                  <div className="relative bg-gradient-to-br from-orange-200 to-amber-300">
+                    {s.thumbnail ? <img src={s.thumbnail} alt="" className="w-full h-auto block" /> : (
+                      <div className="h-24 flex items-center justify-center"><BookHeart className="w-6 h-6 text-white/70" /></div>
                     )}
                     <PlayCircle className="absolute bottom-1.5 right-1.5 w-5 h-5 text-white drop-shadow" />
                   </div>

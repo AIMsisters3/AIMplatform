@@ -105,16 +105,16 @@ export default function SeriesDetail() {
         <ArrowLeft className="w-4 h-4" /> {backLabel}
       </Link>
 
-      <div className="relative rounded-xl3 overflow-hidden mb-10 shadow-glass">
-        {/* aspect-video + object-contain (not a fixed height + object-
-            cover) shows the whole uploaded cover - never cropped. */}
-        <div className="aspect-video bg-ink flex items-center justify-center overflow-hidden">
-          {series.cover_image ? (
-            <img src={series.cover_image} alt={series.title} className="w-full h-full object-contain" />
-          ) : (
+      <div className="relative rounded-xl3 overflow-hidden mb-10 shadow-glass bg-ink">
+        {/* Height follows the uploaded cover's own shape - the whole
+            image always shows, full width, with no empty letterboxing. */}
+        {series.cover_image ? (
+          <img src={series.cover_image} alt={series.title} className="w-full h-auto block" />
+        ) : (
+          <div className="aspect-video flex items-center justify-center">
             <Layers className="w-14 h-14 text-secondary" />
-          )}
-        </div>
+          </div>
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-6 md:p-8">
           <div className="flex flex-wrap items-center gap-2 mb-2">

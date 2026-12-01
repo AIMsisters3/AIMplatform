@@ -141,7 +141,7 @@ function FeaturedCard({ item, onClick }) {
       onClick={onClick}
       className="glass-card overflow-hidden cursor-pointer group"
     >
-      <div className="relative h-36 bg-brand-gradient-soft overflow-hidden">
+      <div className="relative bg-brand-gradient-soft overflow-hidden">
         {item.thumbnail && !thumbnailBroken ? (
           <img
             src={item.thumbnail}
@@ -149,10 +149,10 @@ function FeaturedCard({ item, onClick }) {
             loading="lazy"
             decoding="async"
             onError={() => setThumbnailBroken(true)}
-            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+            className="w-full h-auto block group-hover:scale-105 transition-transform duration-300"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center">
+          <div className="h-36 flex items-center justify-center">
             <span className="text-3xl brand-gradient-text font-display font-bold">AIM</span>
           </div>
         )}
@@ -214,7 +214,7 @@ function PopularItem({ item, rank, onClick }) {
       <div className="absolute -top-2 -left-2 z-10 w-7 h-7 rounded-full bg-brand-gradient text-white text-xs font-bold flex items-center justify-center shadow-glass">
         {rank}
       </div>
-      <div className="h-44 rounded-xl2 overflow-hidden bg-brand-gradient-soft shadow-glass">
+      <div className="rounded-xl2 overflow-hidden bg-brand-gradient-soft shadow-glass">
         {item.thumbnail && !thumbnailBroken ? (
           <img
             src={item.thumbnail}
@@ -222,10 +222,10 @@ function PopularItem({ item, rank, onClick }) {
             loading="lazy"
             decoding="async"
             onError={() => setThumbnailBroken(true)}
-            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+            className="w-full h-auto block group-hover:scale-105 transition-transform duration-300"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center">
+          <div className="h-44 flex items-center justify-center">
             <span className="text-xl brand-gradient-text font-display font-bold">AIM</span>
           </div>
         )}
@@ -615,7 +615,7 @@ export default function Content() {
                 </div>
                 <motion.div
                   key={`featured-${search}-${categoryId}-${language}-${mediaType}`}
-                  className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5"
+                  className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5 items-start"
                   initial="hidden" animate="visible" variants={staggerContainer}
                 >
                   {featuredItems.map((item) => (
@@ -636,7 +636,7 @@ export default function Content() {
                 <h2 className="text-lg font-display font-bold text-ink">Latest Content</h2>
               </div>
               <motion.div
-                className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5"
+                className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5 items-start"
                 initial="hidden" animate="visible" variants={staggerContainer}
               >
                 {leadItems.map((item) => (
@@ -658,7 +658,7 @@ export default function Content() {
                   </div>
                 </div>
                 <motion.div
-                  className="flex gap-4 overflow-x-auto pb-2 scrollbar-none"
+                  className="flex items-start gap-4 overflow-x-auto pb-2 scrollbar-none"
                   initial="hidden" animate="visible" variants={staggerContainer}
                 >
                   {popularItems.map((item, i) => (
@@ -671,7 +671,7 @@ export default function Content() {
             {restItems.length > 0 && (
               <div className="mb-10">
                 <motion.div
-                  className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5"
+                  className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5 items-start"
                   initial="hidden" animate="visible" variants={staggerContainer}
                 >
                   {restItems.map((item) => (

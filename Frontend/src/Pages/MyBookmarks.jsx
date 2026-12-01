@@ -29,7 +29,7 @@ export default function MyBookmarks() {
           <p className="text-ink/50">Nothing saved yet — tap the bookmark icon on any content to save it here.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
           {items.map((item) => <ContentCard key={item.id} item={item} onClick={() => setActive(item)} />)}
         </div>
       )}

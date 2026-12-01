@@ -26,14 +26,20 @@ export default function Gallery() {
         <p className="text-ink/50">No gallery photos published yet. Check back soon.</p>
       ) : (
         <>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 items-start">
             {items.map((item) => (
               <button
                 key={item.id}
                 onClick={() => setActiveItem(item)}
-                className="aspect-square rounded-xl2 overflow-hidden bg-brand-gradient-soft cursor-pointer hover:opacity-90 transition"
+                className="block w-full rounded-xl2 overflow-hidden bg-brand-gradient-soft cursor-pointer hover:opacity-90 transition"
               >
-                {item.thumbnail && <img src={item.thumbnail} alt={item.title} loading="lazy" decoding="async" className="w-full h-full object-contain" />}
+                {item.thumbnail ? (
+                  // Natural height, not forced into a square - the whole
+                  // photo always shows, no cropped or padded edges.
+                  <img src={item.thumbnail} alt={item.title} loading="lazy" decoding="async" className="w-full h-auto block" />
+                ) : (
+                  <div className="aspect-square" />
+                )}
               </button>
             ))}
           </div>

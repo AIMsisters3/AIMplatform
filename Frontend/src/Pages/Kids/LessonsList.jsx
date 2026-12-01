@@ -57,17 +57,17 @@ export default function LessonsList() {
             <p className="text-ink/50 font-medium">No lessons yet - check back soon!</p>
           </div>
         ) : (
-          <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" initial="hidden" animate="visible"
+          <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-start" initial="hidden" animate="visible"
             variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.06 } } }}
           >
             {filtered.map((l) => (
               <motion.div key={l.id} variants={{ hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0 } }}>
                 <Link to={`/kids/lessons/${l.slug}`} className="group block rounded-[1.75rem] overflow-hidden bg-white shadow-lg hover:-translate-y-1.5 hover:shadow-xl transition-all">
-                  <div className="relative h-32 bg-gradient-to-br from-sky-200 to-blue-300">
+                  <div className="relative bg-gradient-to-br from-sky-200 to-blue-300">
                     {l.cover_image ? (
-                      <img src={l.cover_image} alt="" loading="lazy" className="w-full h-full object-contain" />
+                      <img src={l.cover_image} alt="" loading="lazy" className="w-full h-auto block" />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center"><BookOpen className="w-9 h-9 text-white/70" /></div>
+                      <div className="h-32 flex items-center justify-center"><BookOpen className="w-9 h-9 text-white/70" /></div>
                     )}
                   </div>
                   <div className="p-4">
