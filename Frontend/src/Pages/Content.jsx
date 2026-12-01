@@ -349,8 +349,11 @@ export default function Content() {
 
   // Popular This Week must appear after at least one row of regular
   // content, never at the very top — mobile shows 1 card/row (spec:
-  // show it after 1-2 rows), desktop shows 4 cards/row (after 1 row).
-  const popularLeadCount = isMobile ? 2 : 4;
+  // show it after 1-2 rows), desktop now scales up to 5 cards/row on
+  // wide screens, so this has to match that widest column count or the
+  // row leaves a visible gap on the side exactly where the grid simply
+  // ran out of sliced items to fill it.
+  const popularLeadCount = isMobile ? 2 : 5;
   const leadItems = items.slice(0, popularLeadCount);
   const restItems = items.slice(popularLeadCount);
 
@@ -540,7 +543,7 @@ export default function Content() {
   </motion.div>
 </section>
 
-      <div className="max-w-7xl mx-auto px-6 py-10">
+      <div className="px-4 sm:px-6 lg:px-8 py-10">
         <LiveNowStrip endpoint="/content" onItemClick={openItem} />
 
         {/* Browse navigation area. Browse by Category always shows, every
@@ -640,7 +643,7 @@ export default function Content() {
                 </div>
                 <motion.div
                   key={`featured-${search}-${categoryId}-${language}-${mediaType}`}
-                  className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5"
+                  className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5"
                   initial="hidden" animate="visible" variants={staggerContainer}
                 >
                   {featuredItems.map((item) => (
@@ -661,7 +664,7 @@ export default function Content() {
                 <h2 className="text-lg font-display font-bold text-ink">Latest Content</h2>
               </div>
               <motion.div
-                className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5"
+                className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5"
                 initial="hidden" animate="visible" variants={staggerContainer}
               >
                 {leadItems.map((item) => (
@@ -696,7 +699,7 @@ export default function Content() {
             {restItems.length > 0 && (
               <div className="mb-10">
                 <motion.div
-                  className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5"
+                  className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5"
                   initial="hidden" animate="visible" variants={staggerContainer}
                 >
                   {restItems.map((item) => (
