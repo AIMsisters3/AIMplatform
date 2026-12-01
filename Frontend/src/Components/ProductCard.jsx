@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Heart, Package } from 'lucide-react';
+import { Check, Heart, Package, ShoppingCart, ChevronRight } from 'lucide-react';
 import { useCart } from '../context/CartContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import api from '../api/axios.js';
@@ -85,31 +85,42 @@ export default function ProductCard({ product, onWishlistChange }) {
           </button>
         )}
       </div>
-      <div className="p-4">
-        {product.brand && <p className="text-[11px] font-semibold text-ink/40 uppercase tracking-wide mb-0.5">{product.brand}</p>}
-        <h3 className="font-display font-semibold text-sm leading-snug mb-2 line-clamp-2 group-hover:text-secondary transition-colors">
+      {/* Compact, SHEIN-style footer: small type, price + a round icon
+          button sharing one row instead of a full-width "Add to Cart"
+          bar - the bar alone was most of this card's extra height,
+          which is what kept the grid from packing as densely as a
+          reference site's. */}
+      <div className="p-2 sm:p-2.5">
+        {product.brand && <p className="text-[10px] font-semibold text-ink/40 uppercase tracking-wide mb-0.5">{product.brand}</p>}
+        <h3 className="font-display font-medium text-[12px] sm:text-[13px] leading-snug mb-1 line-clamp-2 group-hover:text-secondary transition-colors">
           {product.name}
         </h3>
-        <div className="flex items-center gap-2 mb-3">
-          <span className="font-bold text-ink">N$ {Number(price).toFixed(2)}</span>
-          {onSale && (
-            <span className="text-xs text-ink/40 line-through">N$ {Number(product.price).toFixed(2)}</span>
+        <div className="flex items-center justify-between gap-1.5">
+          <div className="min-w-0">
+            <span className="font-bold text-accent text-sm sm:text-[15px]">N$ {Number(price).toFixed(2)}</span>
+            {onSale && (
+              <span className="block text-[10px] text-ink/40 line-through">N$ {Number(product.price).toFixed(2)}</span>
+            )}
+          </div>
+          {canQuickAdd ? (
+            <button
+              onClick={handleAddToCart}
+              aria-label="Add to cart"
+              className={`shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition ${
+                added ? 'bg-emerald-500 text-white' : 'bg-brand-gradient text-white hover:opacity-90'
+              }`}
+            >
+              {added ? <Check className="w-3.5 h-3.5" /> : <ShoppingCart className="w-3.5 h-3.5" />}
+            </button>
+          ) : (
+            <span
+              aria-label={(product.variant_count || 0) > 0 ? 'Select options' : 'View details'}
+              className="shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center bg-surface text-ink/40"
+            >
+              <ChevronRight className="w-3.5 h-3.5" />
+            </span>
           )}
         </div>
-        {canQuickAdd ? (
-          <button
-            onClick={handleAddToCart}
-            className={`w-full py-2 rounded-full text-sm font-semibold transition flex items-center justify-center gap-1.5 ${
-              added ? 'bg-emerald-500 text-white' : 'bg-brand-gradient text-white hover:opacity-90'
-            }`}
-          >
-            {added ? (<><Check className="w-4 h-4" /> Added</>) : 'Add to Cart'}
-          </button>
-        ) : (
-          <span className="block w-full py-2 rounded-full text-sm font-semibold text-center bg-surface text-ink/50">
-            {(product.variant_count || 0) > 0 ? 'Select Options' : 'View Details'}
-          </span>
-        )}
       </div>
     </Link>
   );

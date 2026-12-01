@@ -131,7 +131,7 @@ export default function Shop() {
       <div className="absolute -top-24 -right-20 w-80 h-80 rounded-full bg-secondary/10 blur-3xl pointer-events-none" />
       <div className="absolute top-1/3 -left-24 w-72 h-72 rounded-full bg-accent/10 blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 right-1/4 w-64 h-64 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 pt-8 pb-10 relative">
+      <div className="px-3 sm:px-4 lg:px-6 pt-8 pb-10 relative">
         <motion.form
           initial="hidden" animate="visible" variants={fadeUp}
           onSubmit={(e) => e.preventDefault()}
@@ -210,11 +210,11 @@ export default function Shop() {
 
         {/* Grid */}
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
-            {Array.from({ length: 8 }).map((_, i) => (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-4">
+            {Array.from({ length: 12 }).map((_, i) => (
               <div key={i} className="rounded-xl3 overflow-hidden bg-white/70 shadow-glass animate-pulse">
                 <div className="aspect-[4/5] bg-ink/10" />
-                <div className="p-4 space-y-2"><div className="h-3 w-2/3 bg-ink/10 rounded-full" /><div className="h-4 w-1/2 bg-ink/10 rounded-full" /></div>
+                <div className="p-2.5 space-y-2"><div className="h-3 w-2/3 bg-ink/10 rounded-full" /><div className="h-4 w-1/2 bg-ink/10 rounded-full" /></div>
               </div>
             ))}
           </div>
@@ -228,25 +228,27 @@ export default function Shop() {
           </div>
         ) : (
           <>
-            {/* Featured sits after ~2 full rows of normal products, not
-                pinned at the very top — spec: "not necessarily always at
-                the very top." 10 divides evenly by the 5- and 2-column
-                breakpoints so this first chunk fills complete rows instead
-                of leaving a half-empty row right before Featured (exactly
-                the "dead space" the denser desktop grid must avoid). Only
-                when browsing, not on a filtered/search result, same as New
-                Arrivals above. */}
-            <motion.div initial="hidden" animate="visible" variants={stagger} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5 mb-8">
-              {items.slice(0, 10).map((p) => (
+            {/* Featured sits after a couple of full rows of normal
+                products, not pinned at the very top — spec: "not
+                necessarily always at the very top." 12 divides evenly by
+                the 2/3/4/6-column breakpoints so this first chunk fills
+                complete rows instead of leaving a half-empty row right
+                before Featured (exactly the "dead space" the denser grid
+                must avoid); only the 5-column breakpoint gets a trailing
+                partial row, which reads as a normal end-of-section edge
+                rather than a gap. Only when browsing, not on a filtered/
+                search result, same as New Arrivals above. */}
+            <motion.div initial="hidden" animate="visible" variants={stagger} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-4 mb-8">
+              {items.slice(0, 12).map((p) => (
                 <motion.div key={p.id} variants={fadeUp}><ProductCard product={p} /></motion.div>
               ))}
             </motion.div>
 
             {!isFiltering && <ProductRow title="Featured" icon={Tag} products={featured} />}
 
-            {items.length > 10 && (
-              <motion.div initial="hidden" animate="visible" variants={stagger} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
-                {items.slice(10).map((p) => (
+            {items.length > 12 && (
+              <motion.div initial="hidden" animate="visible" variants={stagger} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-4">
+                {items.slice(12).map((p) => (
                   <motion.div key={p.id} variants={fadeUp}><ProductCard product={p} /></motion.div>
                 ))}
               </motion.div>
