@@ -20,7 +20,7 @@ export default function SearchResults() {
     }
     setLoading(true);
     api.get('/search', { params: { q, limit: 24 } })
-      .then((r) => setResults({ content: r.data.data.content, products: r.data.data.products }))
+      .then((r) => setResults({ content: r.data?.data?.content || [], products: r.data?.data?.products || [] }))
       .catch(() => setResults({ content: [], products: [] }))
       .finally(() => setLoading(false));
   }, [q]);
