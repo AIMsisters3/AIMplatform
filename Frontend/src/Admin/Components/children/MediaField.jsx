@@ -24,7 +24,7 @@ const KIND_META = {
  * resilience the main Upload Content flow already relies on for large
  * files.
  */
-export default function MediaField({ label, value, onChange, kind = 'image', folder }) {
+export default function MediaField({ label, value, onChange, kind = 'image', folder, hint }) {
   const meta = KIND_META[kind] || KIND_META.image;
   const [state, setState] = useState({ file: null, previewUrl: value || null, uploading: false, progress: 0, error: null });
 
@@ -80,6 +80,7 @@ export default function MediaField({ label, value, onChange, kind = 'image', fol
         error={state.error}
         onSelect={handleSelect}
         onRemove={handleRemove}
+        acceptHint={hint}
         compact
       />
     </div>

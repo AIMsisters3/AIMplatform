@@ -131,7 +131,7 @@ export default function StoriesTab() {
               className="mt-1 w-full px-4 py-2.5 rounded-xl2 border border-ink/10 focus:outline-none focus:ring-2 focus:ring-secondary" />
           </label>
 
-          <MediaField label="Thumbnail" kind="image" folder="children/stories" value={form.thumbnail} onChange={(url) => update('thumbnail', url)} />
+          <MediaField label="Thumbnail" kind="image" folder="children/stories" value={form.thumbnail} onChange={(url) => update('thumbnail', url)} hint="Best size: 1280×720px (16:9 landscape)" />
           <MediaField label="Story Video" kind="video" folder="children/stories" value={form.media_url} onChange={(url) => update('media_url', url)} />
 
           <label className="block">

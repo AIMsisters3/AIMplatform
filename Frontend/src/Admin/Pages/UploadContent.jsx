@@ -1066,7 +1066,7 @@ export default function UploadContent() {
               <Dropzone
                 icon={ImageIcon}
                 title="image"
-                acceptHint={`${THUMBNAIL_RULE.label} · up to ${formatSizeLimit(maxSizeMb)}`}
+                acceptHint={`${THUMBNAIL_RULE.label} · up to ${formatSizeLimit(maxSizeMb)} · Best size: ${isGallery ? '1200×1200px (square)' : '1280×720px (16:9 landscape)'}`}
                 accept={THUMBNAIL_RULE.accept}
                 kind="image"
                 file={thumbnail.file}

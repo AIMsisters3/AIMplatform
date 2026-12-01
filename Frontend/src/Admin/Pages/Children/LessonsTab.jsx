@@ -141,7 +141,7 @@ export default function LessonsTab() {
               className="mt-1 w-full px-4 py-2.5 rounded-2xl border border-ink/10 focus:outline-none focus:ring-2 focus:ring-secondary" />
           </label>
 
-          <MediaField label="Cover Image" kind="image" folder="children/lessons" value={form.cover_image} onChange={(url) => update('cover_image', url)} />
+          <MediaField label="Cover Image" kind="image" folder="children/lessons" value={form.cover_image} onChange={(url) => update('cover_image', url)} hint="Best size: 1280×720px (16:9 landscape)" />
 
           <div className="grid grid-cols-2 gap-3">
             <label className="block">

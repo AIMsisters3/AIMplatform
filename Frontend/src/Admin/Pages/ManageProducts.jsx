@@ -526,6 +526,7 @@ export default function ManageProducts() {
                   onChange={(e) => { if (e.target.files[0]) handleImageUpload(e.target.files[0]); e.target.value = ''; }} />
               </label>
             </div>
+            <p className="text-[11px] text-ink/40">Best size: 1000×1250px (4:5 portrait) — the cover/thumbnail is cropped to this shape on the Shop page.</p>
             {images.length === 0 ? (
               <p className="text-xs text-ink/40">No images yet. The first image becomes the cover/thumbnail.</p>
             ) : (

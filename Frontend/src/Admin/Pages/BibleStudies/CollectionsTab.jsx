@@ -206,7 +206,7 @@ export default function CollectionsTab({ isProphecy, title, subtitle }) {
               className="mt-1 w-full px-4 py-2.5 rounded-xl2 border border-ink/10 focus:outline-none focus:ring-2 focus:ring-secondary" />
           </label>
 
-          <MediaField label="Cover Image" kind="image" folder="bible_studies/covers" value={form.cover_image} onChange={(url) => update('cover_image', url)} />
+          <MediaField label="Cover Image" kind="image" folder="bible_studies/covers" value={form.cover_image} onChange={(url) => update('cover_image', url)} hint="Best size: 1280×720px (16:9 landscape)" />
 
           <label className="block">
             <span className="text-xs font-semibold text-ink/50">Status</span>

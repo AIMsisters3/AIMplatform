@@ -132,7 +132,7 @@ export default function ActivityBuilder({ activityId, onDone }) {
               {lessons.map((l) => <option key={l.id} value={l.id}>{l.title}</option>)}
             </select>
           </label>
-          <MediaField label="Cover Image (optional)" kind="image" folder="children/activities" value={form.cover_image} onChange={(url) => update('cover_image', url)} />
+          <MediaField label="Cover Image (optional)" kind="image" folder="children/activities" value={form.cover_image} onChange={(url) => update('cover_image', url)} hint="Best size: 1280×720px (16:9 landscape)" />
           <label className="block">
             <span className="text-xs font-semibold text-ink/50">Status</span>
             <select value={form.status} onChange={(e) => update('status', e.target.value)}

@@ -45,6 +45,7 @@ function SeriesThumbnailField({ value, onChange }) {
   return (
     <label className="block md:col-span-2">
       <span className="text-xs font-semibold text-ink/50">Series Thumbnail (shown on series cards, separate from episode thumbnails)</span>
+      <p className="text-[11px] text-ink/35 mb-1">Best size: 1280×720px (16:9 landscape)</p>
       <div className="mt-1 flex items-center gap-3">
         {value ? (
           <img src={value} alt="" className="w-16 h-16 rounded-xl2 object-cover bg-surface border border-ink/10" />

@@ -221,7 +221,7 @@ export default function ManageContent() {
         type="button"
         disabled={busy}
         onClick={() => inputRef.current?.click()}
-        title="Add a thumbnail"
+        title="Add a thumbnail — best size: 1280×720px (16:9 landscape)"
         className="w-12 h-12 rounded-lg bg-brand-gradient-soft flex items-center justify-center shrink-0 text-secondary disabled:opacity-50"
       >
         {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : <Upload className="w-5 h-5" />}
