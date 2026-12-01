@@ -24,7 +24,7 @@ export default function Testimonials() {
   const { items, loading, loadingMore, hasMore, loadMore } = usePaginatedList('/testimonials', {}, 12);
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-surface bg-dot-grid">
       <section className="relative overflow-hidden bg-gradient-to-br from-secondary via-[#6B3FE0] to-primary py-16 sm:py-20">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-white/5 blur-3xl pointer-events-none" />
         <div className="relative z-10 max-w-3xl mx-auto px-6 text-center">

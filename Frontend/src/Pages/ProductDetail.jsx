@@ -419,6 +419,7 @@ export default function ProductDetail() {
     <div className="relative overflow-hidden">
       <div className="absolute -top-20 -right-24 w-80 h-80 rounded-full bg-secondary/10 blur-3xl pointer-events-none" />
       <div className="absolute top-1/2 -left-24 w-72 h-72 rounded-full bg-accent/10 blur-3xl pointer-events-none" />
+      <div className="absolute bottom-10 right-1/3 w-56 h-56 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
       <div className="max-w-6xl mx-auto px-6 py-10 relative">
       <div className="flex items-center gap-1.5 text-xs text-ink/40 mb-6">
         <Link to="/shop" className="hover:text-secondary">Shop</Link>

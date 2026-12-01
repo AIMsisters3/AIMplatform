@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Quote, Crown, BookOpen, HandHeart, Heart, ShieldCheck, HeartHandshake, Sunrise, Target, Eye } from 'lucide-react';
-import logo from '../assets/logo.png';
+import logo from '../assets/logo-trimmed.png';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
@@ -28,9 +28,10 @@ const CORE_VALUES = [
 
 export default function About() {
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-surface bg-dot-grid">
       {/* Hero */}
       <section className="relative overflow-hidden bg-gradient-to-br from-ink via-primary to-secondary py-16 sm:py-20">
+        <div className="absolute inset-0 pattern-stars pointer-events-none" />
         <motion.div
           className="absolute -top-20 -right-16 w-80 h-80 rounded-full bg-accent/20 blur-3xl pointer-events-none"
           animate={{ y: [0, 24, 0] }} transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }}
@@ -38,6 +39,10 @@ export default function About() {
         <motion.div
           className="absolute bottom-0 left-0 w-64 h-64 rounded-full bg-white/10 blur-3xl pointer-events-none"
           animate={{ y: [0, -20, 0] }} transition={{ duration: 13, repeat: Infinity, ease: 'easeInOut' }}
+        />
+        <motion.div
+          className="absolute top-1/3 left-1/3 w-48 h-48 rounded-full bg-primary/20 blur-3xl pointer-events-none"
+          animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
         />
         <div className="relative z-10 max-w-5xl mx-auto px-6 grid grid-cols-1 md:grid-cols-[1.2fr_1fr] gap-10 items-center">
           <div>
@@ -151,6 +156,7 @@ export default function About() {
           initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}
           className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-[#3a2a6e] to-secondary p-8 sm:p-12 text-center"
         >
+          <div className="absolute inset-0 pattern-stars pointer-events-none" />
           <div className="absolute -top-10 -left-10 w-56 h-56 rounded-full bg-accent/20 blur-3xl pointer-events-none" />
           <div className="absolute -bottom-10 -right-10 w-64 h-64 rounded-full bg-white/10 blur-3xl pointer-events-none" />
           <h2 className="relative z-10 font-display italic text-xl sm:text-2xl text-white/90 mb-3">

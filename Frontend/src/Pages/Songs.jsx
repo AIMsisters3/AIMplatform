@@ -31,7 +31,7 @@ export default function Songs() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-surface bg-dot-grid">
       {/* Blue-to-pink, ending dark - a more energetic, less purple-led
           gradient than the site's default hero (spec: "stop using
           purple for every hero"). */}

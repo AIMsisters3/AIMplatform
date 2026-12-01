@@ -365,7 +365,7 @@ export default function Content() {
   }
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-surface bg-dot-grid">
     {/* Hero band — kept compact (per spec) so the browsing area starts
         sooner. Background is the newest videos rotating by themselves,
         muted, like a quiet ad reel - clicking it opens that video, same

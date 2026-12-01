@@ -270,7 +270,7 @@ export default function BibleStudies() {
 
   return (
     <>
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-surface bg-dot-grid">
       {/* Hero — a deeper, contemplative indigo rather than the site's
           default purple-led hero (fitting a study/reflection page), with
           a large faint open-book watermark, soft drifting glows, the

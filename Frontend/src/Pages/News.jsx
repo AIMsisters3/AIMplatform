@@ -62,7 +62,7 @@ export default function News() {
   const [lead, ...rest] = items;
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-surface bg-dot-grid">
       {/* Hero — a dark navy/ink masthead with a pink glow, deliberately not
           the purple gradient used on most other section heroes (spec:
           "stop using purple for every hero"; News specifically asked for

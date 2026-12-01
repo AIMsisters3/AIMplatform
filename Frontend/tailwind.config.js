@@ -19,8 +19,8 @@ export default {
         xl3: '28px',
       },
       fontFamily: {
-        display: ['"Poppins"', 'sans-serif'],
-        body: ['"Inter"', 'sans-serif'],
+        display: ['"Playfair Display"', 'serif'],
+        body: ['"Lato"', 'sans-serif'],
       },
       boxShadow: {
         glass: '0 8px 32px rgba(45, 42, 74, 0.08)',

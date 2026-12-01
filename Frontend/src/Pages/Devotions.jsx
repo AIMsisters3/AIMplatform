@@ -54,7 +54,7 @@ export default function Devotions() {
   const relevantCategories = categories.filter((c) => usedCategoryIds.has(c.id) || String(c.id) === categoryId);
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-surface bg-dot-grid">
       <section className="relative overflow-hidden bg-gradient-to-br from-accent via-[#9B5FBF] to-primary py-12 sm:py-16">
         {!reduceMotion && (
           <motion.div

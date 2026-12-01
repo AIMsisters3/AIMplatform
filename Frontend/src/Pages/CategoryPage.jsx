@@ -41,7 +41,7 @@ export default function CategoryPage() {
   }, [id]);
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-surface bg-dot-grid">
       <section className="relative overflow-hidden bg-gradient-to-br from-secondary via-[#6B3FE0] to-primary py-14">
         <div className="relative z-10 max-w-7xl mx-auto px-6">
           <Link to="/" className="inline-flex items-center gap-1.5 text-white/70 hover:text-white text-sm mb-4 transition">
