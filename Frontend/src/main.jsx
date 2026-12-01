@@ -40,3 +40,15 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     </ErrorBoundary>
   </React.StrictMode>
 );
+
+// PWA install support (see public/sw.js) - registered after the app has
+// rendered so it never delays the first paint. Silently does nothing on
+// a browser without support, or over plain HTTP (service workers
+// require HTTPS) - never breaks the site either way.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // best-effort only
+    });
+  });
+}
