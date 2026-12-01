@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Search, Loader2, Inbox, Sparkles, Tag, ArrowRight, X } from 'lucide-react';
+import { Search, Loader2, Inbox, Sparkles, Tag, ArrowRight, X, ShoppingBag, BookOpen, Shirt, Utensils, Home as HomeIcon, Leaf, Grid3x3 } from 'lucide-react';
 import api from '../api/axios.js';
 import ProductCard from '../Components/ProductCard.jsx';
 import FloatingCartButton from '../Components/FloatingCartButton.jsx';
@@ -18,6 +18,52 @@ const fadeUp = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } },
 };
 const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.06 } } };
+
+// A circle + label per top-level category, closer to how SHEIN/Amazon open
+// their shop (a quick-scan row of round icons) than a plain pill list. No
+// per-category photo exists yet (categories have no image field), so each
+// gets a themed icon instead of a fabricated placeholder photo - matched by
+// name for known categories, falling back to a generic bag icon for any
+// admin-added one this list doesn't recognize.
+const CATEGORY_ICON_META = {
+  'Accessories': { icon: Tag, gradient: 'from-fuchsia-400 to-pink-500' },
+  'Books': { icon: BookOpen, gradient: 'from-indigo-400 to-violet-500' },
+  'Clothing': { icon: Shirt, gradient: 'from-sky-400 to-blue-500' },
+  'Food': { icon: Utensils, gradient: 'from-amber-400 to-orange-500' },
+  'Home & Lifestyle': { icon: HomeIcon, gradient: 'from-emerald-400 to-teal-500' },
+  'Natural & Wellness': { icon: Leaf, gradient: 'from-lime-400 to-green-500' },
+};
+const DEFAULT_CATEGORY_ICON = { icon: ShoppingBag, gradient: 'from-secondary to-accent' };
+
+function CategoryCircleRow({ categories, categoryId, onSelect }) {
+  return (
+    <div className="flex gap-5 overflow-x-auto pb-2 scrollbar-none">
+      <button onClick={() => onSelect('')} className="shrink-0 flex flex-col items-center gap-1.5 w-16">
+        <span className={`w-14 h-14 rounded-full flex items-center justify-center text-white shadow-glass transition-transform ${!categoryId ? 'ring-2 ring-offset-2 ring-secondary scale-105' : ''} bg-ink`}>
+          <Grid3x3 className="w-5 h-5" />
+        </span>
+        <span className={`text-[11px] font-semibold text-center leading-tight ${!categoryId ? 'text-secondary' : 'text-ink/60'}`}>All</span>
+      </button>
+      {categories.map((c) => {
+        const meta = CATEGORY_ICON_META[c.name] || DEFAULT_CATEGORY_ICON;
+        const Icon = meta.icon;
+        const active = String(categoryId) === String(c.id);
+        return (
+          <button
+            key={c.id}
+            onClick={() => onSelect(active ? '' : String(c.id))}
+            className="shrink-0 flex flex-col items-center gap-1.5 w-16"
+          >
+            <span className={`w-14 h-14 rounded-full flex items-center justify-center text-white shadow-glass transition-transform bg-gradient-to-br ${meta.gradient} ${active ? 'ring-2 ring-offset-2 ring-secondary scale-105' : ''}`}>
+              <Icon className="w-5 h-5" />
+            </span>
+            <span className={`text-[11px] font-semibold text-center leading-tight line-clamp-2 ${active ? 'text-secondary' : 'text-ink/60'}`}>{c.name}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 function ProductRow({ title, icon: Icon, products }) {
   if (products.length === 0) return null;
@@ -85,7 +131,7 @@ export default function Shop() {
       <div className="absolute -top-24 -right-20 w-80 h-80 rounded-full bg-secondary/10 blur-3xl pointer-events-none" />
       <div className="absolute top-1/3 -left-24 w-72 h-72 rounded-full bg-accent/10 blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 right-1/4 w-64 h-64 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
-      <div className="max-w-7xl mx-auto px-6 pt-8 pb-10 relative">
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 pt-8 pb-10 relative">
         <motion.form
           initial="hidden" animate="visible" variants={fadeUp}
           onSubmit={(e) => e.preventDefault()}
@@ -114,27 +160,10 @@ export default function Shop() {
           <ProductRow title="New Arrivals" icon={Sparkles} products={newArrivals} />
         )}
 
-        {/* Category pills */}
+        {/* Category row - a circle + label per category (SHEIN/Amazon-style
+            quick scan) instead of plain text pills. */}
         <div className="mb-4">
-          <div className="flex gap-2.5 overflow-x-auto pb-2 scrollbar-none">
-            <button
-              onClick={() => setCategoryId('')}
-              className={`shrink-0 px-4 py-2 rounded-full text-xs font-bold transition ${!categoryId ? 'bg-ink text-white shadow-glass' : 'bg-white text-ink/70 border border-ink/10'}`}
-            >
-              All Products
-            </button>
-            {topCategories.map((c) => (
-              <button
-                key={c.id}
-                onClick={() => setCategoryId(String(c.id) === String(categoryId) ? '' : String(c.id))}
-                className={`shrink-0 px-4 py-2 rounded-full text-xs font-bold transition ${
-                  String(categoryId) === String(c.id) ? 'bg-brand-gradient text-white shadow-glass' : 'bg-white text-ink/70 border border-ink/10 hover:border-secondary/40'
-                }`}
-              >
-                {c.name}
-              </button>
-            ))}
-          </div>
+          <CategoryCircleRow categories={topCategories} categoryId={categoryId} onSelect={setCategoryId} />
           {subCategories.length > 0 && (
             <div className="flex gap-2 overflow-x-auto pb-1 mt-2 scrollbar-none">
               {subCategories.map((sub) => (
@@ -181,7 +210,7 @@ export default function Shop() {
 
         {/* Grid */}
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
             {Array.from({ length: 8 }).map((_, i) => (
               <div key={i} className="rounded-xl3 overflow-hidden bg-white/70 shadow-glass animate-pulse">
                 <div className="aspect-[4/5] bg-ink/10" />
@@ -199,22 +228,25 @@ export default function Shop() {
           </div>
         ) : (
           <>
-            {/* Featured sits after ~1-2 rows of normal products (4 items =
-                1 row at 4-wide desktop / 2 rows at 2-wide mobile), not
+            {/* Featured sits after ~2 full rows of normal products, not
                 pinned at the very top — spec: "not necessarily always at
-                the very top." Only when browsing, not on a filtered/search
-                result, same as New Arrivals above. */}
-            <motion.div initial="hidden" animate="visible" variants={stagger} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mb-8">
-              {items.slice(0, 4).map((p) => (
+                the very top." 10 divides evenly by the 5- and 2-column
+                breakpoints so this first chunk fills complete rows instead
+                of leaving a half-empty row right before Featured (exactly
+                the "dead space" the denser desktop grid must avoid). Only
+                when browsing, not on a filtered/search result, same as New
+                Arrivals above. */}
+            <motion.div initial="hidden" animate="visible" variants={stagger} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5 mb-8">
+              {items.slice(0, 10).map((p) => (
                 <motion.div key={p.id} variants={fadeUp}><ProductCard product={p} /></motion.div>
               ))}
             </motion.div>
 
             {!isFiltering && <ProductRow title="Featured" icon={Tag} products={featured} />}
 
-            {items.length > 4 && (
-              <motion.div initial="hidden" animate="visible" variants={stagger} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-                {items.slice(4).map((p) => (
+            {items.length > 10 && (
+              <motion.div initial="hidden" animate="visible" variants={stagger} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
+                {items.slice(10).map((p) => (
                   <motion.div key={p.id} variants={fadeUp}><ProductCard product={p} /></motion.div>
                 ))}
               </motion.div>

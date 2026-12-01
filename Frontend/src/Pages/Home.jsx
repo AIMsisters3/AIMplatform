@@ -250,7 +250,7 @@ export default function Home() {
 
       {/* Hero — shorter on mobile so it stays compact, taller on desktop
           where there's room for it. */}
-      <section className="relative overflow-hidden min-h-[420px] md:min-h-[580px] flex items-center">
+      <section className="relative overflow-hidden min-h-[420px] md:min-h-[calc(100vh-4.5rem)] flex items-center">
         <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-surface to-transparent" />
         <div className="relative z-10 max-w-7xl mx-auto px-6 py-20 w-full">
           <div className="max-w-xl text-left">

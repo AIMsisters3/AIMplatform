@@ -94,7 +94,7 @@ function NavDropdown({ label, links, currentPath, t }) {
         aria-haspopup="true"
         aria-expanded={open}
         aria-controls={menuId}
-        className="relative flex items-center gap-1 px-3 py-2 text-sm font-medium"
+        className="relative flex items-center gap-1 px-3 py-2 text-[15px] font-semibold"
       >
         <span className={`relative z-10 transition-colors ${isActiveGroup ? 'text-secondary' : 'text-ink/70 hover:text-ink'}`}>
           {label}
@@ -457,7 +457,7 @@ export default function Navbar() {
           </div>
         </Link>
 
-        <nav className="hidden lg:flex items-center justify-center flex-1 gap-6 text-sm font-medium">
+        <nav className="hidden lg:flex items-center justify-center flex-1 gap-7 text-[15px] font-semibold">
           <NavLink to="/" end className="relative px-3 py-2">
             {({ isActive }) => (
               <>
