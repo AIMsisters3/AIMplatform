@@ -72,13 +72,11 @@ export default function ReadingPlanDetail() {
         <ArrowLeft className="w-4 h-4" /> Back to Bible Studies
       </Link>
 
-      <div className="relative rounded-xl3 overflow-hidden mb-10 shadow-glass bg-ink">
-        {/* Height follows the uploaded cover's own shape - the whole
-            image always shows, full width, with no empty letterboxing. */}
+      <div className="relative rounded-xl3 overflow-hidden mb-10 shadow-glass aspect-video bg-ink">
         {plan.cover_image ? (
-          <img src={plan.cover_image} alt={plan.title} className="w-full h-auto block" />
+          <img src={plan.cover_image} alt={plan.title} className="absolute inset-0 w-full h-full object-cover" />
         ) : (
-          <div className="aspect-video flex items-center justify-center">
+          <div className="absolute inset-0 flex items-center justify-center">
             <CalendarDays className="w-14 h-14 text-secondary" />
           </div>
         )}

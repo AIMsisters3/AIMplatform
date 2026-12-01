@@ -50,7 +50,7 @@ export default function SearchResults() {
           {results.content.length > 0 && (
             <section>
               <h2 className="font-display font-semibold text-xl mb-5">Content ({results.content.length})</h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {results.content.map((item) => <ContentCard key={`c-${item.id}`} item={item} onClick={() => setActive(item)} />)}
               </div>
             </section>
@@ -59,7 +59,7 @@ export default function SearchResults() {
           {results.products.length > 0 && (
             <section>
               <h2 className="font-display font-semibold text-xl mb-5">Shop ({results.products.length})</h2>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-6 items-start">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
                 {results.products.map((p) => <ProductCard key={`p-${p.id}`} product={p} />)}
               </div>
             </section>

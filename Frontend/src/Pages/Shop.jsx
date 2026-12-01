@@ -181,7 +181,7 @@ export default function Shop() {
 
         {/* Grid */}
         {loading ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 items-start">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
             {Array.from({ length: 8 }).map((_, i) => (
               <div key={i} className="rounded-xl3 overflow-hidden bg-white/70 shadow-glass animate-pulse">
                 <div className="aspect-[4/5] bg-ink/10" />
@@ -204,7 +204,7 @@ export default function Shop() {
                 pinned at the very top — spec: "not necessarily always at
                 the very top." Only when browsing, not on a filtered/search
                 result, same as New Arrivals above. */}
-            <motion.div initial="hidden" animate="visible" variants={stagger} className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8 items-start">
+            <motion.div initial="hidden" animate="visible" variants={stagger} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mb-8">
               {items.slice(0, 4).map((p) => (
                 <motion.div key={p.id} variants={fadeUp}><ProductCard product={p} /></motion.div>
               ))}
@@ -213,7 +213,7 @@ export default function Shop() {
             {!isFiltering && <ProductRow title="Featured" icon={Tag} products={featured} />}
 
             {items.length > 4 && (
-              <motion.div initial="hidden" animate="visible" variants={stagger} className="grid grid-cols-2 md:grid-cols-4 gap-6 items-start">
+              <motion.div initial="hidden" animate="visible" variants={stagger} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
                 {items.slice(4).map((p) => (
                   <motion.div key={p.id} variants={fadeUp}><ProductCard product={p} /></motion.div>
                 ))}

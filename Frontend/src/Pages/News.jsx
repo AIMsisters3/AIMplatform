@@ -129,7 +129,7 @@ export default function News() {
                   <div className="h-px flex-1 bg-ink/10" />
                 </div>
                 <motion.div
-                  className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 items-start"
+                  className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6"
                   initial="hidden"
                   whileInView="visible"
                   viewport={{ once: true, amount: 0.1 }}

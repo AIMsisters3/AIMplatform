@@ -52,15 +52,15 @@ export default function ProductCard({ product, onWishlistChange }) {
       to={`/shop/${product.slug}`}
       className="glass-card overflow-hidden group cursor-pointer hover:-translate-y-1 transition-transform block"
     >
-      <div className="relative bg-brand-gradient-soft overflow-hidden">
+      <div className="relative aspect-[4/5] bg-brand-gradient-soft overflow-hidden">
         {product.thumbnail ? (
-          // The card's height follows the uploaded image's own shape
-          // (no fixed aspect box) so the whole picture always shows,
-          // full width, with no empty letterboxing around it - like a
-          // YouTube thumbnail, not a cropped or padded one.
-          <img src={product.thumbnail} alt={product.name} loading="lazy" decoding="async" className="w-full h-auto block group-hover:scale-105 transition-transform duration-300" />
+          // Every card in the grid is the same fixed size (aspect-[4/5])
+          // so the grid stays even - object-cover fills that box
+          // completely with the thumbnail, no empty bars, same as a
+          // YouTube tile: uniform box, image scaled to fill it.
+          <img src={product.thumbnail} alt={product.name} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
         ) : (
-          <div className="w-full aspect-[4/5] flex items-center justify-center">
+          <div className="w-full h-full flex items-center justify-center">
             <Package className="w-10 h-10 text-secondary/50" />
           </div>
         )}

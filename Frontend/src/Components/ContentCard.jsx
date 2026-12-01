@@ -40,21 +40,21 @@ export default function ContentCard({ item, onClick }) {
       onClick={onClick}
       className="glass-card overflow-hidden group cursor-pointer hover:-translate-y-1 transition-transform"
     >
-      <div className="relative bg-brand-gradient-soft overflow-hidden">
+      <div className="relative aspect-video bg-brand-gradient-soft overflow-hidden">
         {item.thumbnail && !thumbnailBroken ? (
-          // Height follows the uploaded thumbnail's own shape (no fixed
-          // box) so the whole picture always shows, full width, with no
-          // empty letterboxing around it.
+          // Every card is the same fixed 16:9 box (like a YouTube tile)
+          // so the grid stays even - object-cover fills it completely,
+          // no empty bars around the thumbnail.
           <img
             src={item.thumbnail}
             alt={item.title}
             loading="lazy"
             decoding="async"
             onError={() => setThumbnailBroken(true)}
-            className="w-full h-auto block"
+            className="w-full h-full object-cover"
           />
         ) : (
-          <div className="h-44 flex items-center justify-center">
+          <div className="w-full h-full flex items-center justify-center">
             <span className="text-4xl brand-gradient-text font-display font-bold">AIM</span>
           </div>
         )}

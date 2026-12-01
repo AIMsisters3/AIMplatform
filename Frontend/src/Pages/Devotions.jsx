@@ -139,7 +139,7 @@ export default function Devotions() {
               <>
                 {!isFiltering && <h2 className="font-display font-bold text-lg text-ink mb-4">More Devotions</h2>}
                 <motion.div
-                  className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 items-start"
+                  className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6"
                   initial="hidden" animate="visible" variants={staggerContainer}
                 >
                   {rest.map((item) => (

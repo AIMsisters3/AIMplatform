@@ -63,14 +63,14 @@ export default function Series() {
           <p className="text-ink/50 text-sm max-w-xs">Check back soon for new multi-part stories and studies.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {items.map((s) => (
             <Link key={s.id} to={`/series/${s.slug}`} className="glass-card overflow-hidden group hover:-translate-y-1 transition-transform">
-              <div className="relative bg-brand-gradient-soft overflow-hidden">
+              <div className="relative h-44 bg-brand-gradient-soft overflow-hidden">
                 {s.cover_image ? (
-                  <img src={s.cover_image} alt={s.title} loading="lazy" decoding="async" className="w-full h-auto block group-hover:scale-105 transition-transform duration-300" />
+                  <img src={s.cover_image} alt={s.title} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                 ) : (
-                  <div className="h-44 flex items-center justify-center">
+                  <div className="w-full h-full flex items-center justify-center">
                     <Layers className="w-10 h-10 text-secondary" />
                   </div>
                 )}

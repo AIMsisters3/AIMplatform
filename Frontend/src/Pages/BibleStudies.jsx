@@ -58,14 +58,14 @@ function ProphecyCard({ s }) {
     return (
       <Link
         to={`/series/${s.slug}`}
-        className="group relative block rounded-3xl overflow-hidden shadow-glass bg-ink ring-1 ring-accent/25 hover:ring-accent/50 transition-all"
+        className="group relative block rounded-3xl overflow-hidden shadow-glass aspect-video bg-ink ring-1 ring-accent/25 hover:ring-accent/50 transition-all"
       >
         <img
           src={hardcoded}
           alt={s.title}
           loading="lazy"
           decoding="async"
-          className="w-full h-auto block group-hover:scale-105 transition-transform duration-500"
+          className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/35 via-transparent to-transparent" />
         <div className="absolute bottom-5 left-6">
@@ -94,33 +94,26 @@ function ProphecyCard({ s }) {
 /**
  * The one full-image card shape every Bible Studies collection/plan uses
  * (Prophecy's own non-hardcoded fallback, Explore Bible Topics, Bible
- * Reading Plan) - per explicit request, none of these should ever look
- * like a plain icon-and-text row once an admin has uploaded real cover
- * art for it. `aspect-video` + `object-contain` (rather than a fixed
- * pixel height + object-cover) shows the WHOLE uploaded image, never
- * cropped - any letterboxing is from the source image's own proportions,
- * not this card cutting into it.
+ * Reading Plan) - every card is the same fixed aspect-video box (like a
+ * uniform YouTube tile grid) so cards line up evenly; object-cover fills
+ * that box completely with the uploaded cover, no empty bars.
  */
 function CollectionCard({ to, coverImage, title, meta, badge, badgeIcon: BadgeIcon, placeholderIcon: PlaceholderIcon, accent = false }) {
   return (
     <Link
       to={to}
-      className={`group relative block rounded-3xl overflow-hidden shadow-glass bg-ink ${accent ? 'ring-1 ring-accent/25 hover:ring-accent/50' : ''} transition-all`}
+      className={`group relative block rounded-3xl overflow-hidden shadow-glass aspect-video bg-ink ${accent ? 'ring-1 ring-accent/25 hover:ring-accent/50' : ''} transition-all`}
     >
       {coverImage ? (
-        // In-flow, not absolute: the card's height follows the uploaded
-        // cover's own shape, so the whole image always shows with no
-        // empty letterboxing - the text overlay below still positions
-        // correctly against whatever height that resolves to.
         <img
           src={coverImage}
           alt={title}
           loading="lazy"
           decoding="async"
-          className="w-full h-auto block group-hover:scale-105 transition-transform duration-300"
+          className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
         />
       ) : (
-        <div className="aspect-video bg-gradient-to-br from-ink via-[#3D2E6B] to-primary flex items-center justify-center">
+        <div className="absolute inset-0 bg-gradient-to-br from-ink via-[#3D2E6B] to-primary flex items-center justify-center">
           {PlaceholderIcon && <PlaceholderIcon className="w-16 h-16 text-white/10" />}
         </div>
       )}
@@ -143,17 +136,17 @@ function CollectionCard({ to, coverImage, title, meta, badge, badgeIcon: BadgeIc
 function SeriesCard({ s }) {
   return (
     <Link to={`/series/${s.slug}`} className="group glass-card overflow-hidden hover:-translate-y-1 transition-transform block">
-      <div className="bg-brand-gradient-soft overflow-hidden relative">
+      <div className="h-36 bg-brand-gradient-soft overflow-hidden relative">
         {s.cover_image ? (
           <img
             src={s.cover_image}
             alt={s.title}
             loading="lazy"
             decoding="async"
-            className="w-full h-auto block group-hover:scale-105 transition-transform duration-300"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           />
         ) : (
-          <div className="h-36 flex items-center justify-center">
+          <div className="w-full h-full flex items-center justify-center">
             <Layers className="w-8 h-8 text-secondary" />
           </div>
         )}
@@ -360,7 +353,7 @@ export default function BibleStudies() {
             <div className="mb-12">
               <h2 className="font-display font-bold text-xl mb-4">Search Results</h2>
               <motion.div
-                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-start"
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
                 initial="hidden" animate="visible" variants={staggerContainer}
               >
                 {searchResults.map((item) => (
@@ -437,7 +430,7 @@ export default function BibleStudies() {
               title="Prophecies"
               subtitle="Daniel, Revelation and Matthew 24 — unlocking Bible prophecy for the last days."
             >
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 items-start">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
                 {prophecySeries.map((s) => <ProphecyCard key={s.id} s={s} />)}
               </div>
             </SectionBand>
@@ -459,7 +452,7 @@ export default function BibleStudies() {
                   ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {readingPlans.map((p) => (
                     <CollectionCard
                       key={p.id}
@@ -492,7 +485,7 @@ export default function BibleStudies() {
               }
             >
               <motion.div
-                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start"
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
                 initial="hidden" animate="visible" variants={staggerContainer}
               >
                 {exploreSeries.map((s) => (

@@ -601,14 +601,14 @@ export default function ProductDetail() {
       {related.length > 0 ? (
         <div className="mt-16">
           <h2 className="text-lg font-display font-bold text-ink mb-5">You May Also Like</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 items-start">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
             {related.map((p) => <ProductCard key={p.id} product={p} />)}
           </div>
         </div>
       ) : fallbackRelated.length > 0 && (
         <div className="mt-16">
           <h2 className="text-lg font-display font-bold text-ink mb-5">More From The Shop</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 items-start">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
             {fallbackRelated.map((p) => <ProductCard key={p.id} product={p} />)}
           </div>
         </div>
