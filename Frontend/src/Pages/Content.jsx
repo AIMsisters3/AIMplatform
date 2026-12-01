@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search, HeartPulse, Shirt,
   ScrollText, PlayCircle, FileText, Headphones, Inbox,
-  Sparkles, Image as ImageIcon, Loader2, X, Eye, MessageCircle, LayoutGrid, Heart,
+  Sparkles, Image as ImageIcon, Loader2, X, Eye, MessageCircle, LayoutGrid, Heart, ChevronDown,
 } from 'lucide-react';
 import api from '../api/axios.js';
 import ContentViewerModal from '../Components/ContentViewerModal.jsx';
@@ -421,21 +421,24 @@ export default function Content() {
     )}
   </AnimatePresence>
 
-  <div className="relative z-10 max-w-7xl mx-auto px-6 pt-8 sm:pt-9 lg:h-full">
+  <div className="relative z-10 max-w-7xl mx-auto px-6 pt-8 sm:pt-9 lg:pt-0 lg:h-full lg:flex lg:flex-col lg:justify-center">
     {/* pr- reserves room for the corner search button below (w-11 +
         its own right offset) so the "Now Showing" caption's text can
-        never render underneath it, on any screen size. */}
-    <motion.div initial="hidden" animate="visible" variants={fadeUp} className="max-w-lg pr-16 sm:pr-20 lg:pr-0">
-      <div className="flex items-center gap-3 mb-2">
-        <span className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-white/15 flex items-center justify-center shrink-0 shadow-glass">
-          <PlayCircle className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+        never render underneath it, on any screen size. Vertically
+        centered + scaled up at lg+ now that the hero fills the whole
+        screen there - pinned at the top with the same small type as
+        the old 380px band left most of the banner looking empty. */}
+    <motion.div initial="hidden" animate="visible" variants={fadeUp} className="max-w-lg lg:max-w-2xl pr-16 sm:pr-20 lg:pr-0">
+      <div className="flex items-center gap-3 mb-2 lg:mb-4">
+        <span className="w-9 h-9 sm:w-11 sm:h-11 lg:w-16 lg:h-16 rounded-2xl bg-white/15 flex items-center justify-center shrink-0 shadow-glass">
+          <PlayCircle className="w-5 h-5 sm:w-6 sm:h-6 lg:w-9 lg:h-9 text-white" />
         </span>
-        <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-display font-extrabold text-white leading-none tracking-tight break-words">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-7xl font-display font-extrabold text-white leading-none tracking-tight break-words">
           Content
         </h1>
       </div>
 
-      <p className="font-display italic text-sm sm:text-base md:text-lg lg:text-xl font-semibold text-white/90">
+      <p className="font-display italic text-sm sm:text-base md:text-lg lg:text-2xl font-semibold text-white/90">
         Watch, learn, be inspired. All in one place!
       </p>
 
@@ -452,12 +455,12 @@ export default function Content() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.4 }}
-            className="mt-4 flex items-center gap-2 text-left"
+            className="mt-4 lg:mt-7 flex items-center gap-2 text-left"
           >
-            <span className="shrink-0 px-2 py-0.5 lg:px-2.5 lg:py-1 rounded-full bg-white/20 text-white text-[10px] lg:text-xs font-bold uppercase tracking-wide">
+            <span className="shrink-0 px-2 py-0.5 lg:px-3 lg:py-1.5 rounded-full bg-white/20 text-white text-[10px] lg:text-sm font-bold uppercase tracking-wide">
               Now Showing
             </span>
-            <span className="text-white/90 text-sm lg:text-base font-medium line-clamp-1">{activeHeroVideo.title}</span>
+            <span className="text-white/90 text-sm lg:text-lg font-medium line-clamp-1">{activeHeroVideo.title}</span>
           </motion.button>
         )}
       </AnimatePresence>
@@ -520,6 +523,21 @@ export default function Content() {
       )}
     </AnimatePresence>
   </div>
+
+  {/* The hero now fills the whole screen at lg+, so without this a
+      visitor has no way to tell there's more below the fold - a plain
+      bouncing chevron is the universal "keep going" cue (same idea as
+      a carousel's own scroll hint elsewhere on the site). Only shown at
+      lg+ since the mobile/tablet hero is already short enough that the
+      grid below is visible without scrolling. */}
+  <motion.div
+    animate={{ y: [0, 8, 0] }}
+    transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+    className="hidden lg:flex absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex-col items-center gap-1 text-white/80 pointer-events-none"
+  >
+    <span className="text-xs font-semibold uppercase tracking-wide">Scroll</span>
+    <ChevronDown className="w-5 h-5" />
+  </motion.div>
 </section>
 
       <div className="max-w-7xl mx-auto px-6 py-10">
