@@ -37,7 +37,6 @@ export default function Footer() {
           <ul className="space-y-2 text-sm">
             <li><Link to="/about" className="hover:text-white">About Us</Link></li>
             <li><Link to="/contact" className="hover:text-white">Contact</Link></li>
-            <li><Link to="/admin/login" className="hover:text-white">Admin</Link></li>
           </ul>
         </div>
       </div>
